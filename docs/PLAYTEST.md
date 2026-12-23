@@ -11,8 +11,8 @@ player's live saves or another agent's files:
 - **Agent ID**: pick a unique 6-char suffix once at setup (e.g. first 6 chars of a new GUID,
   lower-case). Call it `<ID>` below.
 - **Work dir** (transient plumbing): `C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\<ID>\`
-  — yours alone. Contains `run-turn2.ps1` (the fast-path turn runner, §2.4). Nothing of value
-  lives here; it may be wiped between sessions.
+  — yours alone. Contains `run-turn2.ps1` (the fast-path turn runner, §2.4) and the `timing.csv`
+  it appends each turn (§3). Nothing of value lives here; it may be wiped between sessions.
 - **Playtest folder** (the record — persistent, in the repo):
   `docs/playtest/<yyyyMMdd-HHmmss>-<ID>/` created at setup (§2.5). Contains `FINDINGS.md`,
   `RUNLOG.md`, `REPORT.md` (final), `evidence/`. **This folder is the source of truth for the
@@ -179,6 +179,9 @@ Rules:
    if ($Capture) { $lines | & $exe @exeArgs | Tee-Object -FilePath $Capture }
    else { $lines | & $exe @exeArgs }
    $sw.Stop()
+   # Per-turn timing log: run/session totals are one computation at report time (§3).
+   if (-not (Test-Path "$wd\timing.csv")) { Set-Content "$wd\timing.csv" "timestamp,commands,elapsed_ms" }
+   Add-Content "$wd\timing.csv" "$(Get-Date -Format o),$($Commands.Count),$($sw.ElapsedMilliseconds)"
    "=== turn elapsed: $($sw.ElapsedMilliseconds) ms ==="
    ```
    Command lists too long for one shell line? Keep a `turn.txt` in the work dir and pass
@@ -252,10 +255,11 @@ Severity calibration — judge by run impact, not gut feel:
 `RUNLOG.md` line template (one per turn, terse):
 
 ```markdown
-- T04 F1 (2,0) Gilded Shrine: chose scrape (EV+ at 10g) → trap -5HP. [F-02]
+- T04 F1 (2,0) Gilded Shrine: chose scrape (EV+ at 10g) → trap -5HP. 812ms. [F-02]
 ```
 
-(`[F-0x]` cross-references findings mentioned in that turn.)
+(`[F-0x]` cross-references findings mentioned in that turn; the `812ms` is the runner's
+`=== turn elapsed ===` value — a standard field, copy it from the output.)
 
 `REPORT.md` starts as:
 
@@ -290,8 +294,10 @@ The game is fully scriptable without modification:
    - If `saves/run.json` exists, the game first asks `Continue? (yes/no)` → the runner
      auto-prepends `yes` for you. The prompt consumes the first stdin line even though a
      non-answer now safely continues the descent.
-   - The runner ends with `=== turn elapsed: N ms ===` — include it in the RUNLOG line when
-     timing matters (e.g. a latency investigation).
+   - The runner ends with `=== turn elapsed: N ms ===` — copy it into the RUNLOG line (standard
+     field, §2.5). Every turn is also appended to `<workdir>\timing.csv`
+     (`timestamp,commands,elapsed_ms`), so run/session totals are one computation at report
+     time. These are plumbing times (launch + command processing), not agent decision time.
    - Add `-Quiet` to suppress session chrome (banner, resume-prompt text, EOF farewell — ~15
      lines ≈ 200 tokens per turn). Command output and the stdin protocol are unchanged (the
      resume answer is still consumed). Handy for long exploration stretches; leave it off when
@@ -441,6 +447,10 @@ Prioritized: quick wins / medium effort / bigger design ideas. (Include positive
 
 ## What worked well
 Don't only list problems — note what played great.
+
+## Latency (optional)
+One line when timing is relevant: avg ms/turn + session total (from timing.csv), and any
+regression observed (e.g. autosave growth). Plumbing time only — see §3.
 
 ## Sandbox state
 Final sandbox meta/run summary. (Live player saves were never modified.)
