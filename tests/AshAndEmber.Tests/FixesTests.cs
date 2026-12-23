@@ -610,4 +610,63 @@ public class FixesTests : IDisposable
         Assert.True(run.State.Gold - goldBefore >= 16, $"hoard missing: {run.State.Gold - goldBefore} gold");
         Assert.True(run.State.Player.Inventory.Count >= itemsBefore + 1);
     }
+
+    // --- D2: NG+ scars ------------------------------------------------------
+
+    [Fact]
+    public void ScarTableCyclesInOrder()
+    {
+        Assert.Null(ScarsData.ForCycle(0));
+        Assert.Equal("bloodied", ScarsData.ForCycle(1)!.Id);
+        Assert.Equal("cursedinheritance", ScarsData.ForCycle(2)!.Id);
+        Assert.Equal("emberdebt", ScarsData.ForCycle(3)!.Id);
+        Assert.Equal("bloodied", ScarsData.ForCycle(4)!.Id); // cycles repeat
+    }
+
+    [Fact]
+    public void NgPlusZeroRunsHaveNoScar()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        Assert.Equal("", run.State.ScarId);
+    }
+
+    [Fact]
+    public void BloodiedScarOpensAtSixtyPercentWithCompensation()
+    {
+        var meta = TestHelpers.FreshMeta();
+        meta.NgPlus = 1;
+        var run = TestHelpers.NewRun("ironclad", seed: 42, meta: meta);
+        var plain = TestHelpers.NewRun("ironclad", seed: 42); // same seed → same boon
+
+        Assert.Equal("bloodied", run.State.ScarId);
+        var p = run.State.Player.Entity;
+        Assert.Equal(Math.Max(1, (int)Math.Round(p.MaxHp * 0.6)), p.Hp);
+        Assert.Equal(plain.State.Player.Entity.BaseAttack + 2, p.BaseAttack);
+        Assert.Equal(30, run.State.Gold); // 10 base + 20 scar
+    }
+
+    [Fact]
+    public void CursedInheritanceScarPacksACurse()
+    {
+        var meta = TestHelpers.FreshMeta();
+        meta.NgPlus = 2;
+        var run = TestHelpers.NewRun("ironclad", seed: 42, meta: meta);
+        Assert.Equal("cursedinheritance", run.State.ScarId);
+        Assert.Contains(run.State.Player.Inventory, i => i.Cursed);
+        Assert.Equal(25, run.State.Gold); // 10 base + 15 scar
+    }
+
+    [Fact]
+    public void EmberDebtScarBuysPowerWithGold()
+    {
+        var meta = TestHelpers.FreshMeta();
+        meta.NgPlus = 3;
+        var run = TestHelpers.NewRun("ironclad", seed: 42, meta: meta);
+        var plain = TestHelpers.NewRun("ironclad", seed: 42);
+
+        Assert.Equal("emberdebt", run.State.ScarId);
+        Assert.Equal(0, run.State.Gold);
+        Assert.Equal(plain.State.Player.Entity.BaseAttack + 2, run.State.Player.Entity.BaseAttack);
+        Assert.Equal(plain.State.Player.Entity.BaseDefense + 1, run.State.Player.Entity.BaseDefense);
+    }
 }

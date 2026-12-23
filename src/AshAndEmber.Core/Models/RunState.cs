@@ -49,6 +49,8 @@ public sealed class RunState
     public int Floor { get; set; } = 1;
     /// <summary>Random run-start boon (BoonsData id), baked into starting stats at run start.</summary>
     public string BoonId { get; set; } = "";
+    /// <summary>NG+ run-start twist (empty on NG+0 runs). See ScarsData.</summary>
+    public string ScarId { get; set; } = "";
     public int Gold { get; set; } = 0;
     public int Kills { get; set; }
     public int Turns { get; set; }

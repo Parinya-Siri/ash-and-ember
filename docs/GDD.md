@@ -171,6 +171,13 @@ Every victory raises the NG+ cycle (shown in the Sanctum). All enemies scale
 per 2 cycles), and Ember income scales +25% per cycle — harder, but richer.
 Runs started after a victory carry the NG+ level in `RunState`.
 
+**NG+ scars** — each cycle also twists the run's opening (cycling through three,
+on top of the usual random boon): **Bloodied Opening** (start at 60% HP; +2 ATK,
++20 gold), **Cursed Inheritance** (a random cursed item starts in your pack;
++15 gold), **Ember Debt** (+2 ATK, +1 DEF; start with 0 gold). Cycle 1 →
+Bloodied, cycle 2 → Cursed Inheritance, cycle 3 → Ember Debt, cycle 4 →
+Bloodied again, and so on.
+
 ## 14. Known limits / future work
 
 - Single save slot; no cloud sync.

@@ -98,7 +98,8 @@ Each class bends a different rule — they are not stat reskins:
    yourself.
 5. **NG+** — every victory raises the cycle: enemies and the King get stronger
    (+15% HP / +10% ATK per cycle, boss +20% / +10%), but Embers pay +25% per
-   cycle. The Depths never stop scaling; neither does your income.
+   cycle. Each cycle also scars your opening run (Bloodied Opening, Cursed
+   Inheritance, Ember Debt — cycling): the Depths remember, and they compensate.
 
 ## Architecture
 

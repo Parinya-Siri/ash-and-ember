@@ -85,6 +85,35 @@ public sealed class RunController
         run.Map.Rooms[run.CurrentRoomId].Visited = true;
         run.VisitedRoomIds.Add(run.CurrentRoomId);
         run.Gold = 10;
+
+        // NG+ twist: the Depths remember you. Each cycle adds a scar — a
+        // run-start drawback with compensation — so deeper cycles open
+        // differently from the start, not just with tougher enemies.
+        var scar = ScarsData.ForCycle(meta.NgPlus);
+        if (scar is not null)
+        {
+            run.ScarId = scar.Id;
+            switch (scar.Id)
+            {
+                case "bloodied":
+                    player.BaseAttack += 2;
+                    run.Gold += 20;
+                    break;
+                case "cursedinheritance":
+                    player.Inventory.Add(ItemsData.MakeCursed(new Rng(seed + 104729), 1));
+                    run.Gold += 15;
+                    break;
+                case "emberdebt":
+                    player.BaseAttack += 2;
+                    player.BaseDefense += 1;
+                    run.Gold = 0;
+                    break;
+            }
+            if (scar.Id is "bloodied" or "emberdebt") RecalculateStats(run);
+            // Bloodied's 60% start applies once final max HP is known.
+            if (scar.Id == "bloodied")
+                player.Entity.Hp = Math.Max(1, (int)Math.Round(player.Entity.MaxHp * 0.6));
+        }
         return run;
     }
 
@@ -1922,6 +1951,11 @@ public sealed class RunController
         {
             var boon = BoonsData.Get(State.BoonId);
             OpeningLines.Add(new Line($"Run boon — {boon.Name}: {boon.Description}", LineKind.Reward));
+        }
+        if (State.ScarId.Length > 0)
+        {
+            var scar = ScarsData.Get(State.ScarId);
+            OpeningLines.Add(new Line($"NG+{State.NgPlus} scar — {scar.Name}: {scar.Description}", LineKind.Warning));
         }
         if (State.Map.OmenId.Length > 0)
         {
