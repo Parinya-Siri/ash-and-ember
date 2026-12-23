@@ -1,0 +1,211 @@
+# Run Log — playtest 20261223-112514 (agent 79a38f)
+Sandbox: C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\79a38f\saves
+Seeded-from meta snapshot: 44 Embers, UpgradeRanks vigor=1 might=1 ward=1, UnlockedClasses [ironclad], SelectedClassId ironclad, Stats Runs=2 Wins=0 Deaths=2 BestDepth=5 TotalKills=25 BossAttempts=1 BossWins=0 TotalEmbersEarned=72, NextSeed=1006, NgPlus=0. Prod commit caf632c.
+Arguments: (empty) — one full run, current Sanctum setup, player-like Ember spending.
+
+## Run 1
+- SMOKE: look/status/upgrades/quit OK, real game output, 713ms; 44 Embers, Ironclad selected.
+- T01: classes/help checked; Sytheblade 75 (unaffordable), Embermage 200, Bone 325, Hexblade 500; stayed Ironclad. (pipeline fixed via AppendAllText)
+- T02: classes/help; next turn upgrades.
+- T03: bought Vigor 2 (18) + Ward 2 (20), 44->6 Embers; Ironclad tank build.
+- T04: ENTER seed 1006, War Banner +1 ATK, omen Shrines Wake (2-3 shrines, 65% monster), start Broken Alcove (2,2) all exits.
+- T05: status HP42/42 ATK8 DEF5 CRIT5% Shortsword/Chainshirt, gold10; map 5x4 mostly unexplored, brief ON.
+- T06: inv: 1 Healing Potion; help confirms dungeon verbs.
+- T07: moved N to Ash-Silted Landing (2,1) chest room, exits S/E/W.
+- T08: opened chest untrapped, 'Loot!'
+- T09: chest loot Rusted Hauberk + Flanged Mace + 13g (gold 10->23).
+- T10: mace +2ATK vs sword +1, hauberk +1DEF+4HP vs chain +1DEF - equip both.
+- T11: equipped Mace+Hauberk, HP42/46 ATK9 DEF5.
+- T12: W to Whispering Gallery (1,1) chest, exits E/N/S/W.
+- T13: opened 2nd chest untrapped.
+- T14: 2nd chest: Bone Totem (+1ATK+3HP) + Iron Mace (+3ATK) +18g (gold->41).
+- T15: equipped Iron Mace+Totem, ATK11 HP42/49 gold41.
+- T16: N to Crumbled Cellar (1,0) dead-end loot, exits S only.
+- T17: Crumbled Cellar loot Widow's Axe (+2, worse than Iron +3) +14g gold->55; backtracking S then W.
+- T18: W to Drowned Nave (0,1) Shrine of Old Blood: [1]-8HP +1ATK run, [2]50%+5maxHP, [3]leave.
+- T19: Shrine choice 1: -8HP, +1 ATK this run.
+- T20: status HP34/49 ATK12 DEF5 (shrine confirmed).
+- T21: E back to (1,1), S to Weeping Hall (1,2) loot Hex Charm+Bronze Ring+gold, exits E/N.
+- T22: Weeping Hall loot Hex Charm (+2ATK+1DEF+3HP) + Bronze Ring (+1+1+2) +12g gold->67.
+- T23: equipped Hex Charm, ATK13 DEF6 HP34/49.
+- T24: E back to start Broken Alcove (2,2).
+- T25: S to Rat Warren (2,3) combat: Bleak Skeleton 12HP + Cave Leech 10HP, exits N only.
+- T26: abilities: Rally heal20% cd3, Hammer Toss x1.35 Weaken cd2, Shield Bash x1.2 Stun+4Block cd3.
+- T27: hit Skeleton 13, killed +6g; Leech hit 1 + poison tick 1 (HP34->32).
+- T28: attack 2 FAILED 'You see no 2 here' after first kill - possible renumbering.
+- T29: look confirmed Leech renumbered to [1]; status HP32/49 Turn1 (failed attack free). [F-01]
+- T30: attack by name killed Leech for 14 dmg (ATK 13 - variance/crit? no CRITICAL text), +9g, dropped Hex Charm duplicate.
+- T31: Leech dead, room clear, duplicate Hex Charm in inv. Damage variance 0.85-1.15 confirmed in CombatSystem.cs:22.
+- T32: E to Storage Nook (3,2) lore tablet, exits W/N.
+- T33: READ lore tablet - flavor only, no reward shown.
+- T34: N to Sunken Archive (3,1) Gilded Shrine; E exit 'guards bar the stair' (stairs east?).
+- T35: Shrine scrape -> TRAP -5 HP (HP 32->27), no gold.
+- T36: status HP27/49 (55%).
+- T37: E to Collapsed Stairwell (4,1) STAIRS, guarded by Skeleton 12 + Ghoul 14.
+- T38: Skeleton took 11 (survived 1HP, +3 Block guard), Ghoul hit 1 (HP27->26).
+- T39: Ghoul took 13 (1HP left), both enemies hit 1 each (HP26->24).
+- T40: Skeleton dead +6g, Ghoul hit 1 (HP24->23).
+- T41: Ghoul dead +9g, dropped Chain Shirt (+2DEF +10HP) - better armor.
+- T42: inv shows Chain Shirt #9; HP23/49 gold97.
+- T43: equipped Chain Shirt DEF7 HP23/55 gold97.
+- T44: map shows all reachable F1 rooms visited; stairs (4,1) cleared. HP23/55.
+- T45: Healing Potion +12 HP (23->35/55), no potions left.
+- T46: DESCENDED F2 (1,2) Whispering Gallery, omen Shrines Wake again.
+- T47: F2 status HP35/55 ATK13 DEF7 gold97, start (1,2).
+- T48: N to Drowned Nave (1,1) Idol of the Pit: Leaching Band +2ATK+1DEF+-5HP CURSED vs smash +20g.
+- T49: smashed idol +20g (gold->117).
+- T50: N to Rat Warren (1,0) lore, dead-end S only.
+- T51: read lore (flavor), back S, E to Mold-Choked Vault (2,1) lore, exits S/W.
+- T52: read same lore text again (duplicate flavor), S to Chapel of Dust (2,2) Old Blood shrine.
+- T53: Pray FAILED (50% miss), no max HP gain.
+- T54: E to Weeping Hall (3,2) loot Notched Cleaver+Iron Buckler+gold, exits W/S.
+- T55: loot Cleaver +3ATK of Cinders (Burn) + Iron Buckler +1DEF+2HP +11g gold->128.
+- T56: equipped Notched Cleaver (Burn), ATK13 DEF7 HP35/55.
+- T57: S to Flooded Passage (3,3) chest, exits N/E/W.
+- T58: TRAPPED chest -8 HP (35->27), 'few coins and dead spider'.
+- T59: trapped chest gave only +7g (128->135). HP27/55.
+- T60: E to Toppled Bazaar (4,3), E exit guards stair. HP27/55 no potions.
+- T61: REST +14 HP (27->41) but AMBUSH: Leech 13 + Plague Bearer 21.
+- T62: Plague took 11 + Burn tick 1 (now ~9HP); Leech hit 1 + poison 2 (HP41->38).
+- T63: Plague dead +10g, dropped Ashwood Club (+2 ATK, worse). Leech hit 1 + poison 1 (HP38->36).
+- T64: Leech dead (12 + burn tick 1 = 13), ambush cleared, HP36/55.
+- T65: status HP35/55 gold145 ATK13 DEF7.
+- T66: W,W to Ash-Silted Landing (2,3) combat Dire Hound 17 + Ghoul 18.
+- T67: Shield Bash MISSED (evade), Hound crit 5 + Ghoul 1 (HP35->29).
+- T68: Hound took 14 + burn 1 (2HP left); both hit 1 (HP29->27).
+- T69: attack hound MISSED but Burn still applied/ticked (Hound 2->1HP) and Veil gained - next strike passes through. Ghoul hit 1 (HP27->26).
+- T70: Ghoul took 12 + burn 1 (5HP left); Hound+Ghoul hit 1 each (HP26->24).
+- T71: Ghoul dead +11g, dropped Hex Charm variant (+2HP not +3). Hound hit 1 (HP24->23).
+- T72: Veil strike passed through but Burn tick killed Hound (1HP). Victory.
+- T73: status HP23/55 gold156.
+- T74: W to Collapsed Stairwell (1,3) loot Duskbow+Bone Totem+Potion+gold, exits N/E/W.
+- T75: loot Duskbow +2 (worse), Bone Totem, Healing Potion, +9g gold->165.
+- T76: potion +12 (23->35/55).
+- T77: W to Bone-Chalked Grotto (0,3) combat Ghoul 18 + Skeleton 16.
+- T78: Ghoul took 11+burn1 (6HP), Ghoul crit 2, Skeleton +4 Block (HP35->33).
+- T79: Ghoul dead +8g, Skeleton hit 1 (HP33->32).
+- T80: Skeleton took 10+burn1 (5HP left, block ate some); Skeleton hit 1 (HP32->31).
+- T81: Skeleton dead +11g, victory. HP31/55.
+- T82: N to Storage Nook (0,2) Nameless Shrine: gamble -10g 50%+40g vs heal 8HP.
+- T83: Gamble FAILED -10g, nothing.
+- T84: E back to F2 start (1,2). All exits from visited rooms accounted? checking map.
+- T85: map: only ? is (5,3) stair room; HP31/55 gold174.
+- T86: REST +14 HP (31->45), NO ambush this time.
+- T87: E,E,S,E,E chain to Crumbled Cellar (5,3) STAIRS, guards Plague Bearer 21 + Bone Golem 29.
+- T88: Hammer Toss golem 15 dmg + Weaken; Plague poison 2 (HP45->43), Golem +3 Block.
+- T89: CRIT golem 23 (3 blocked) dead +10g; Plague hit 1 + poison 1 (HP43->41).
+- T90: Plague took 12+burn1 (8HP); hit 1 + poison 1 (HP41->39).
+- T91: Plague dead +9g, victory HP39/55.
+- T92: DESCENDED F3 (3,2), omen Quiet Deep (-10% enemy HP/ATK, 35% monster, no trapped chests). HP39/55 gold193.
+- T93: F3 map 6x3 rows 1-3, start (3,2).
+- T94: N to Flooded Passage (3,1) Idol: Martyr's Crown +3ATK +-4HP +8%CRIT CURSED.
+- T95: smashed Idol +20g (gold->213).
+- T96: W to Chapel of Dust (2,1) combat Ghoul 20 + Cultist Acolyte 16.
+- T97: Acolyte took 12+burn1 (3HP), Ghoul hit 1, Weaken applied to me (HP39->38).
+- T98: CRIT acolyte 16 dead +12g, dropped Grave-Worn Shroud (+1DEF+4HP). Ghoul hit 1 (HP38->37).
+- T99: Ghoul took 11+burn1 (8HP), hit 1 (HP37->36).
+- T100: Ghoul dead +9g, victory HP36/55.
+- T101: W to Broken Alcove (1,1) lore, exits S/E.
+- T102: read lore, S to Drowned Nave (1,2) loot Saint's Phalanx+gold, exits E/N/S.
+- T103: loot Saint's Phalanx +3ATK+1DEF+4HP +11g gold->234. Kept Cleaver (Burn).
+- T104: S to Weeping Hall (1,3) loot Serrated Dagger+Potion+gold, exits N/W, W guards stair.
+- T105: loot Dagger +1 (poor), Potion, +12g gold->246.
+- T106: W to Sunken Archive (0,3) STAIRS, ELITE Cinder Wraith 32 HP solo.
+- T107: Shield Bash CRIT 25, Stun, +4 Block; Wraith stunned, 7HP left.
+- T108: attack MISSED (Burn still applied, 6HP), Wraith CRIT 14 (HP36->22).
+- T109: MISSED again (Burn tick, 5HP), Wraith hit 4 (HP22->18).
+- T110: Wraith dead +9g, dropped Saint's Phalanx variant (+1ATK+3HP - same name, different stats). HP18/55.
+- T111: potion +12 (18->30/55). Gold 266.
+- T112: F3 map: unexplored (2,2),(4,2),(5,2). Backtrack E,E,E to start then N.
+- T113: blocked moves gave clear 'Solid rock' messages; recovered N to (1,2).
+- T114: (2,2) Gilded Shrine auto-entered; batched 'e' safely rejected in shrine context.
+- T115: Gilded offer -20g -> +6 max HP (55->61).
+- T116: E back to (3,2) start.
+- T117: E to Ash-Silted Landing (4,2) lore, exits W/E.
+- T118: lore gave +2 max HP (61->63) - first lore reward seen; E to Whispering Gallery (5,2) MERCHANT.
+- T119: merchant stock: potion20, Greater45, Dew18, Iron Mace +4ATK 47, Buckler +1/+7 39, Curseling30, Teleport25. Gold246.
+- T120: bought Iron Mace +4 ATK 47g (gold->199). Stock renumbered.
+- T121: bought Greater Potion 45g (gold->154).
+- T122: shop look only restates stock.
+- T123: sold Shortsword #1 for 11g (gold->165). Sell renumbers inventory like combat.
+- T124: sold Chainshirt 12, Flanged 15, Widow 15 (gold->207).
+- T125: leave merchant. Inventory 16 items; HP38/63 gold207 ATK13. [F-02: silent +6+2 heals found]
+- T126: equipped Iron Mace +4 ATK (ATK14, traded Burn away).
+- T127: batch overshot: 'Solid rock' + 'There are no stairs here' at (1,2) - clear errors, no state harm.
+- T128: DESCENDED F4 (3,3), omen Shrines Wake (again). HP38/63 ATK14.
+- T129: F4 start (3,3) map 6x3 rows1-3.
+- T130: N to Grave-Warden's Lair (3,2) Grave-Warden 57 HP solo.
+- T131: Hammer Toss 16 + Weaken, Warden +6 Block (41HP left), no retaliation this round?
+- T132: Warden hit 3 (6 blocked), retaliated 6 (HP38->32).
+- T133: Warden took 9 (29HP), hit 8 (HP32->24).
+- T134: Shield Bash 14 + Stun +4 Block, warden stunned (15HP).
+- T135: Warden took 10 (5HP), raised +10 Block, no retaliation.
+- T136: Warden took 1 (10 blocked, 4HP), hit 8 (HP24->16).
+- T137: CRIT 27 killed Warden +11g; lair +28g + Hex Charm (+4ATK+1DEF+8HP of Cinders). HP16/63.
+- T138: lair Hex Charm is inventory #17; HP16/63 gold246.
+- T139: equipped Cinders Hex Charm ATK16 HP42/68; Greater Potion +26.
+- T140: E to Sunken Archive (4,2) lore, exits S/W/N/E, N guards stair.
+- T141: read lore (flavor only), E to Bone-Chalked Grotto (5,2) chest.
+- T142: chest opened untrapped.
+- T143: chest loot Flanged Mace +26g gold->272.
+- T144: S to Crumbled Cellar (5,3) Gilded Shrine.
+- T145: Gilded offer -> +5% crit (now 10%).
+- T146: W to Toppled Bazaar (4,3) loot Rat-Fur Bracelet+gold, exits W/N/E.
+- T147: loot Rat-Fur Bracelet +3/+1/+6 Aegis +15g gold->267. Cinders trinket stays.
+- T148: N back to (4,2), N guards stair.
+- T149: N to Rat Warren (4,1) STAIRS, ELITE Cinder Wraith 42 HP solo.
+- T150: Shield Bash missed, Wraith hit 7 (HP42->35).
+- T151: Wraith took 13+burn1 (28HP), hit 8 (HP35->27).
+- T152: Wraith took 14+burn1 (13HP), veiled, no retaliation.
+- T153: veil pass-through, Burn tick (12HP), Wraith hit 8 (HP27->19).
+- T154: Wraith dead +11g, dropped Flanged Mace +3 Aegis. HP19/68.
+- T155: F4 map: west half unexplored. Back S then W,W,W.
+- T156: W,W to (2,2) Idol: Thornmail Cuirass +2ATK +-4HP CURSED; 4th batched 'w' safely rejected.
+- T157: smashed Idol +20g (gold->298).
+- T158: W to Ash-Silted Landing (1,2) chest, exits S/E.
+- T159: chest opened untrapped.
+- T160: chest loot Duskbow +3, Grave-Worn Shroud +1HP +24g gold->322.
+- T161: S to Drowned Nave (1,3) MERCHANT, exits E/N/W. HP19/68.
+- T162: merchant stock: potion20, Greater45, Dew18, Spear+3 39, Chain Shirt Aegis 35, Curseling30, Teleport25.
+- T163: bought Greater Potion 45g (gold->277).
+- T164: bought Healing Potion 20g (gold->257), 2 potions in inv.
+- T165: Greater Potion +26 (19->45/68); W to Whispering Gallery (0,3) 3 enemies Cantor30/Plague30/Berserker46.
+- T166: Berserker took 12+burn1 (33HP); Cantor1+poison2+Berserker9 (HP45->33).
+- T167: Berserker took 15+burn1 (17HP); hits 1+1+10+poison1 (HP33->20).
+- T168: CRIT Berserker 31 dead +11g, dropped Iron Locket (+4/+1/+5 Burn). Cantor summoned Rot Rat.
+- T169: look: Cantor30/Plague30/Rot Rat15, HP19/68.
+- T170: Cantor took 12+burn1 (17HP); all hit 1 each (HP19->16).
+- T171: Cantor took 14+burn1 (2HP); hits 1 each (HP16->13).
+- T172: Cantor dead +13g; Plague1+poison1+Rat1 (HP13->10). Using potion.
+- T173: combat 'use 23' -> 'You can't use that.' HP10/68, enemies Plague30+Rat15.
+- T174: inv in combat: potion is #22 (shifted), #23 is Iron Locket drop. use 23 correctly refused.
+- T175: potion +12 (HP10->20 after enemy hits).
+- T176: Rot Rat dead +14g; Plague1+poison1 (HP20->18).
+- T177: CRIT Plague 25 but it healed +8 (now ~12HP, burn ticked). No retaliation shown.
+- T178: CRIT Plague 28 dead +14g, dropped Rusted Shortsword +3. Victory.
+- T179: E,N back to (1,2).
+- T180: N blocked from lair (exits S/E/W only).
+- T181: map: only (2,1) and (2,3) unexplored. HP18/68 gold309.
+- T182: (2,1) Flooded Passage dead-end, S only.
+- T183: S,S to Weeping Hall (2,3) loot Cracked Talisman+Potion+gold.
+- T184: loot Cracked Talisman +3/+3, Potion, +14g gold->323.
+- T185: potion +12 (18->30/68); batch overshot to (5,2), down failed (no stairs).
+- T186: DESCENDED F5 (1,2) Hall of Cinders, exits E only. HP30/68 ATK16 CRIT10%.
+- T187: F5 map single row 5 rooms (1,2)-(5,2). East only.
+- T188: E to (2,2) combat Venom Stalker 30 + Flame Acolyte 27.
+- T189: Stalker took 15+burn1 (14HP); hit 2, poison 2, burn 2 (HP30->24).
+- T190: MISSED Stalker (Burn tick, 13HP); Stalker 3, Acolyte CRIT 12, poison1+burn1 (HP24->8).
+- T191: Stalker dead +16g, Acolyte hit 1 (HP8->7). Checking abilities for heal.
+- T192: abilities rechecked.
+- T193: Rally +14 HP (HP7->19 after Acolyte hit 2).
+- T194: Acolyte took 17+burn1, healed +7 (16HP left), no retaliation.
+- T195: Acolyte took 13+burn1 (2HP), hit 3 (HP19->16).
+- T196: Acolyte dead +13g, dropped Bent Spear (+5 ATK).
+- T197: inv: Bent Spear #25. Status HP15/68 (expected 16 - 1HP unaccounted, watching).
+- T198: equipped Bent Spear ATK17 HP15/68.
+- T199: E to (3,2) loot Saint's Phalanx+gold, exits W/E.
+- T200: loot Phalanx +21g gold->373; E to (4,2) Hollow Knight 44 + Venom Stalker 35.
+- T201: Rally +14 (HP15->24 after Stalker3+poison2); Knight +10 Block.
+- T202: MISSED Stalker (Burn tick, 34HP); Knight 8 + Stalker 4 + poison 1 (HP24->11).
+- T203: CRIT Stalker 29+burn1 (5HP, veiled); Knight hit 9 (HP11->2).
+- T204 DEATH: attacked Knight (14+burn, Knight +10 Block), Venom Stalker hit 3 -> Slain by Venom Stalker F5. ACCOUNTING: Floor 5, Kills 21, Turns 63, Gold 373, Embers +46 (total 52). ATK17 HP2/68 at death.
