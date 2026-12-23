@@ -1,0 +1,24 @@
+# Ash & Ember — agent instructions
+
+Terminal roguelite RPG (.NET 8). This checkout is the **dev worktree**.
+
+## Two worktrees, strict roles
+
+- **DEV** (this repo, branch `dev`) — all development happens here: fixes, features, tests.
+- **PROD** (`D:\SYM projects\rogueliterpgcmd`, branch `main`) — the released game. Playtests run
+  against prod only. Never commit code directly to `main`; promote by merging `dev → main` and
+  tagging a release (e.g. `v0.2`).
+
+## Findings & playtests
+
+- Playtest reports live in `docs/playtest/` on this branch — the playtest agent commits them to
+  prod and auto-syncs dev (guide: `docs/PLAYTEST.md` §6). Read them before fixing bugs; fixes
+  reference finding IDs (e.g. "B1", "F-03").
+- Never playtest or build playtest runs from this checkout. Dev builds/runs must set
+  `ASH_AND_EMBER_SAVE_DIR=%APPDATA%\AshAndEmber-Dev` (use `AshAndEmber-dev.cmd`) so dev
+  experiments never touch prod saves or playtest sandboxes.
+
+## Before committing
+
+- `dotnet build AshAndEmber.sln -c Release` and `dotnet test` must pass (120+ tests).
+- Keep changes on `dev`; push both branches to `origin` when asked.
