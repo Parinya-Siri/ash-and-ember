@@ -48,7 +48,8 @@ Rules:
 2. **Record the tested version**: `git rev-parse --short HEAD` goes in the FINDINGS.md header and
    the REPORT.md setup line, so every finding is tied to an exact build.
 3. **Findings → dev**: fixes for playtest findings are implemented in the dev worktree
-   (referencing finding IDs), tested (`dotnet test`), then **promoted**: merge `dev → main` and
+   (referencing finding IDs and the playtest folder path), tested (`dotnet test`), then
+   **promoted**: merge `dev → main` and
    tag the release (e.g. `v0.2`). The next playtest round runs against the new prod.
 4. **Dev-build saves are isolated**: any dev build/run sets
    `ASH_AND_EMBER_SAVE_DIR=%APPDATA%\AshAndEmber-Dev` (the dev worktree's `AshAndEmber-dev.cmd`
@@ -133,6 +134,11 @@ Rules:
    ```
 5. **Start `notes.md`** — no: start the **playtest folder** (§2.5 below). The work dir holds only
    plumbing; all record-keeping lives in the repo folder.
+6. **Smoke-test the harness before playing**: feed one trivial turn through the runner script
+   (e.g. `look`, then `quit`) and confirm the output is real game output. A wrong stdin file or
+   broken pipe caught here costs one turn; caught mid-run it costs the attempt — the 2026-12-23
+   session lost two attempts this way before a valid run started. Record the smoke result as the
+   first RUNLOG.md line.
 
 ### 2.5 Create the playtest folder (do this BEFORE the first game launch)
 
@@ -159,11 +165,20 @@ Each finding entry (append immediately on discovery):
 ```markdown
 ## F-01 — <one-line title>  [<severity: Critical|Major|Minor|Cosmetic|Idea> — <open|confirmed|retracted>]
 - **When**: run/turn/where (e.g. "run 1, F1 Broken Alcove, seed 1002")
+- **Source**: `observed this run`, or `carried over from <date/report ID>`. A carried-over
+  finding must be re-verified against the current prod build BEFORE reporting: if the code
+  already fixes it, record it as `retracted — fixed in pass <hash>` with the evidence. (The
+  2026-12-23 report carried one stale finding that a previous pass had already fixed.)
 - **Observed**: what actually happened (paste the relevant output lines)
 - **Expected**: what should happen (cite GDD/README/code if known)
-- **Repro**: exact commands; evidence file if captured (evidence/F-01-*.txt)
+- **Repro**: exact commands, re-runnable from a fresh sandbox — seed, class, meta state, then
+  the command sequence. Never cite a voided/discarded run as the repro: if its state is gone,
+  rebuild it or write "not re-runnable; evidence file is the record". Evidence file if
+  captured (evidence/F-01-*.txt).
 - **Root cause**: read the code and pin the exact location (file + method/line) — not just a guess.
   Code reading is allowed; only changes are forbidden (§1 rule 2).
+- **Scope**: what ELSE the same root cause touches (other abilities, items, rooms, screens).
+  The fixing agent uses this to choose between a per-case patch and a shared-code fix.
 - **Proposed fix**: the exact solution so the next agent can implement it with minimal
   investigation: the concrete change (file, what to change, edge cases, regression test to add) —
   as code or pseudocode if possible. If several approaches are viable, give a guideline: the
@@ -172,6 +187,16 @@ Each finding entry (append immediately on discovery):
   answer (design/balance/scope choices), each with options and your recommendation.
 - **Notes**: context, whether it blocked/corrupted anything
 ```
+
+Severity calibration — judge by run impact, not gut feel:
+
+| Severity | Meaning |
+|----------|---------|
+| Critical | crash, save corruption/loss, run made unwinnable, data loss |
+| Major | changes combat/run outcomes or breaks a stated rule (e.g. a status applying through evasion) |
+| Minor | wrong or friction-y but recoverable — the player can work around it (e.g. equip picks the wrong same-named item) |
+| Cosmetic | text, grammar, presentation only |
+| Idea | design suggestion, not a defect |
 
 `RUNLOG.md` line template (one per turn, terse):
 
@@ -272,8 +297,10 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
    Record win rate, average depth, Ember income (append as a finding/idea if notable).
 2. **Optional regression check** if a bug looks like a code defect: `dotnet test`.
 3. **Assemble REPORT.md from the recorded material** — re-read FINDINGS.md, RUNLOG.md, evidence/;
-   the report is synthesis, not reconstruction. Verify every finding has: severity, repro, root
-   cause (exact code location), a proposed fix, a Decision-needed flag, and (ideally) evidence.
+   the report is synthesis, not reconstruction. Verify every finding has: severity (matching the
+   calibration table), a repro that re-runs from a fresh sandbox (not a citation of a voided run),
+   root cause (exact code location), scope, a proposed fix, a Decision-needed flag, and (ideally)
+   evidence. Carried-over findings must have been re-verified against the current prod build.
    Fill any gaps by reading the code NOW — the goal is that the fixing agent on dev does the
    least investigation possible.
    Triage the findings table (confirm/retract anything that dissolved on
@@ -332,7 +359,9 @@ key decisions and why. (Seeds are fine to include — useful for repro.)
 
 ## Bugs found
 From FINDINGS.md: ID, severity, repro steps, observed vs expected, root cause (exact code location),
-proposed fix, Decision-needed flag (or `none`), evidence file references.
+scope, proposed fix, Decision-needed flag (or `none`), evidence file references. Keep the F-IDs
+and each finding's source (observed/carried-over): dev fix commits reference them, so the
+report → fix trail stays unbroken.
 
 ## Balance observations
 What felt too easy/hard/flat, with evidence (numbers from the run + --simulate output).
