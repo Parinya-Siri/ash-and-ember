@@ -1,0 +1,163 @@
+# Run Log — playtest 20261223-130042 (agent 777111)
+Sandbox: `C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\777111\saves`
+Seeded-from meta (live `%APPDATA%\AshAndEmber\meta.json`): 44 Embers, UpgradeRanks vigor=1 might=1 ward=1, UnlockedClasses=[ironclad], SelectedClassId=ironclad, Runs=2 Wins=0 Deaths=2 BestDepth=5 TotalKills=25 BossAttempts=1, NextSeed=1006, NgPlus=0.
+Arguments: (none — one full run, current Sanctum setup, player-like Ember decisions). Role: default/full-scope.
+
+- T00 SMOKE: runner look+quit → real Sanctum output, 44 Embers, Ironclad selected. 1105ms.
+
+## Run 1
+- T00b SMOKE logged.
+- T01 Sanctum: status/upgrades/classes inspected. 44 Embers, Ironclad, vigor/might/ward 1. Chose survivability-first: buying Vigor (18). 1004ms.
+- T02 Sanctum: Vigor 1->2 (18e, 26 left). 761ms.
+- T03 Sanctum: Ward 1->2 (20e, 6 left, nothing affordable). Entered run seed 1006, Ironclad, War Banner +1 ATK, omen Shrines Wake (2-3 shrines, 65% monster rooms). F1 Broken Alcove (2,2) exits N/S/E/W. 1559ms. [pipelined Add-Content failed this turn; logged manually]
+- T04 F1 (2,2) Broken Alcove: HP 42/42 ATK8 DEF5 gold10, Shortsword/Chainshirt, map: @ at (2,2), exits N/S/E/W unknown. 1201ms. Runner Add-Content bug found (PS5.1 scope) -> switched RUNLOG append to AppendAllText; T04 look repeated.
+- T05 F1 (2,2): look only (1014ms). Moving north to unknown room.
+- T06 F1 (2,1) Ash-Silted Landing: chest present, no monsters. Opening at full HP. 1324ms.
+- T07 F1 (2,1): chest opened untrapped, loot available. 1186ms.
+- T08 F1 (2,1): took 2 items +13g. Checking inventory/map. 1115ms.
+- T09 F1 (2,1): inventory shows Hauberk (+1DEF,+4HP) & Mace (+2ATK) - both upgrades. Equipping. 639ms.
+- T10 F1 (2,1): Mace+Hauberk equipped; HP 42/46 ATK9 DEF5 gold23. Exploring west. 687ms.
+- T11 F1 (1,1) Whispering Gallery: another chest, safe room. Opening. 982ms.
+- T12 F1 (1,1): chest untrapped again. 641ms.
+- T13 F1 (1,1): took 2 items +18g: Bone Totem (+1ATK,+3HP trinket), Iron Mace (+3ATK). 1119ms.
+- T14 F1 (1,1): Iron Mace+Totem equipped; HP42/49 ATK11 DEF5 gold41. Exploring north. 1093ms.
+- T15 F1 (1,0) Crumbled Cellar: Widow's Axe + gold pile visible, exits south only. 995ms.
+- T16 F1 (1,0): took Widow's Axe (+2, keep for selling) +14g. Backtracking south then west. 733ms.
+- T17 F1 (0,1) Drowned Nave: Shrine of Old Blood. Chose offer blood (-8HP for +1 ATK run) over 50% pray. 1290ms.
+- T18 F1 (0,1): blood offer worked: HP34/49 ATK12. Heading back east then south. 1045ms.
+- T19 F1 (1,2) Weeping Hall: Hex Charm, Bronze Ring + gold visible. Taking. 1063ms.
+- T20 F1 (1,2): took Hex Charm (+2ATK+1DEF+3HP), Bronze Ring (+1+1+2), +12g. Hex Charm beats Bone Totem -> equip. 1090ms.
+- T21 F1 (1,2): Hex Charm equipped; HP34/49 ATK13 DEF6 gold67. Heading east via (2,2) to (3,2). 1222ms.
+- T22 F1 (3,2) Storage Nook: lore tablet, exits west/north. Reading. 1171ms.
+- T23 F1 (3,2): lore tablet +2 max HP, +2 HP restored. Exploring north to (3,1). 1167ms.
+- T24 F1 (3,1) Sunken Archive: Gilded Shrine; stairs guarded east. Chose scrape (50% +25g / 50% -5HP). 1052ms.
+- T25 F1 (3,1): scrape trapped -5HP (31/51). Heading east toward guarded stairs. 1505ms.
+- T26 F1 (4,1) Collapsed Stairwell: 2 enemies (Skeleton 12, Ghoul 14). Checking abilities. 1221ms.
+- T27 F1 combat: abilities listed (Rally/Hammer Toss/Shield Bash). Shield Bash on Ghoul (x1.2 + stun + 4 block). 1436ms.
+- T28 F1 combat: Shield Bash killed Ghoul (15 dmg, +7g), skeleton guarded +3 block. Attacking skeleton. 1284ms.
+- T29 F1 combat: hit skeleton 7 (3 blocked), took 1 dmg. Skeleton at 5 HP - finishing blow. 1464ms.
+- T30 F1 (4,1): both guards dead, victory. Backtracking west x2, south to (2,2), then south to unknown (2,3). 1159ms.
+- T31 F1 (2,3) Rat Warren: Skeleton 12 + Cave Leech 10 (plague). HP30/51. Shield Bash leech for stun+block. 1169ms.
+- T32 F1 combat: Shield Bash killed leech (17 dmg, +9g, drops Iron Buckler). Skeleton guarded. Attacking. 1467ms.
+- T33 F1 combat: skeleton hit 9 (3 blocked), took 1. Skeleton at 3 HP - finishing. 1225ms.
+- T34 F1 (2,3): skeleton dead, victory, HP~29/51. Taking Buckler drop, checking map for stairs route. 1334ms.
+- T35 F1 (2,3): take all says nothing to take (Buckler likely auto-picked). HP29/51 gold98. Routing to stairs (4,1). 1399ms.
+- T36 F1 (4,1): Buckler confirmed auto-picked up. Descending at HP29/51. 1018ms.
+- T37 F2 (5,2) Weeping Hall: omen Ember Bloom (loot+1 floor, merchant guaranteed, 70% monsters). 2137ms.
+- T38 F2 (5,2): map 4x4 grid, all ? except start. Exploring north. 1206ms.
+- T39 F2 (5,1) Bone-Chalked Grotto: Chain Shirt + gold loot. Taking. 1318ms.
+- T40 F2 (5,1): Chain Shirt +10g (inferior armor, keep to sell). Exploring north. 1384ms.
+- T41 F2 (5,0) Crumbled Cellar: lore tablet. Reading. 1499ms.
+- T42 F2 (5,0): lore tablet gave quote only, no reward (vs F1 +2 max HP). Exploring west. 968ms.
+- T43 F2 (4,0) Drowned Nave: tablet, stairs guarded west. Reading. 880ms.
+- T44 F2 (4,0): same lore quote again, no reward. Heading west to guarded stairs. 950ms.
+- T45 F2 (3,0) Sunken Archive stairs: Dire Hound 17, Ghoul 18. HP29/51. Shield Bash hound. 883ms.
+- T46 F2 combat: Shield Bash stunned hound (15 dmg, 2 left), ghoul hit 0. Attacking ghoul. 646ms.
+- T47 F2 combat: ghoul at 6 HP, took crit 6 + 1 (HP~22). Finishing ghoul. 998ms.
+- T48 F2 combat: ghoul dead (+8g, Bent Spear +3). Hound at 2 HP. Attacking. 865ms.
+- T49 F2 (3,0): stair guards dead. HP~20/51. Backtracking east x2, south x2 to (5,2) start. 1005ms.
+- T50 F2 (5,2): back at start, HP~20/51. Exploring south. 1213ms.
+- T51 F2 (5,3) Flooded Passage: chest, safe room, HP~20/51. Opening. 915ms.
+- T52 F2 (5,3): chest untrapped (3rd chest, all safe). 768ms.
+- T53 F2 (5,3): took Saint's Phalanx (+5ATK+2DEF+6HP) + potion +16g. Equipping. 1001ms.
+- T54 F2 (5,3): Phalanx equipped as trinket; HP21/54 ATK16 DEF7 gold143, 2 potions. Exploring west. 922ms.
+- T55 F2 (4,3) Storage Nook: merchant. Approaching. 941ms.
+- T56 F2 (4,3) merchant: stock 1-7, gold 143, HP21/54. Selling junk to fund Greater Potion. 963ms.
+- T57 F2 merchant: Shortsword sold +11g. Selling remaining junk descending indices 9-2. 1009ms.
+- T58 F2 merchant: all 8 junk items sold. Checking gold/stock before buying. 1248ms.
+- T59 F2 merchant: gold 280, inventory trimmed to 2 potions + Hex Charm. Buying Greater Healing Potion. 791ms.
+- T60 F2 merchant: Greater Potion bought (235g left). Buying Strength Elixir too, then leaving. 1017ms.
+- T61 F2 merchant: Strength Elixir bought, left with 200g. Exploring west. 1028ms.
+- T62 F2 (3,3) Ash-Silted Landing: Idol of the Pit offers cursed Bloodiron Edge (+3ATK +-1DEF, CURSED) vs smash +20g. Weapon ATK equal to current, curse unknown -> smash. 927ms.
+- T63 F2 (3,3): idol smashed +20g. Exploring west. 1096ms.
+- T64 F2 (2,3) Whispering Gallery: Gilded Shrine. Offer gold -20 for random blessing (gold-rich, HP-low). 1605ms.
+- T65 F2 (2,3): blessing +6 max HP/+6 HP -> 27/60, gold 200. Routing east x2 then north to last unexplored (4,2). 1206ms.
+- T66 F2 (4,2) Chapel of Dust: Leather Jerkin, Healing Potion + gold. Taking. 1390ms.
+- T67 F2 (4,2): took Jerkin (equal armor), potion, +14g. F2 cleared. Drinking a Healing Potion before F3. 1093ms.
+- T68 F2 (4,2): Healing Potion +12 HP -> 39/60. Routing to stairs (3,0). 1144ms.
+- T69 F2 (3,0): at stairs, HP39/60. Descending to F3. 1009ms.
+- T70 F3 (2,3) Chapel of Dust: omen Blood Moon (+10% enemy HP/ATK, extra loot cache). 1245ms.
+- T71 F3 (2,3): map 6x3, HP39/60 ATK16 DEF7. Exploring west. 1226ms.
+- T72 F3 (1,3) Bone-Chalked Grotto: Shrine of Old Blood again. Offering blood (-8HP/+1ATK). 1337ms.
+- T73 F3 (1,3): blood offer done (HP31/60, ATK17). Exploring west. 1105ms.
+- T74 F3 (0,3) Rat Warren: Nameless Shrine. Gambling -10g for 50% +40g (positive EV). 1181ms.
+- T75 F3 (0,3): gamble won +40g. Exploring north. 1356ms.
+- T76 F3 (0,2) Flooded Passage: lore tablet. Reading. 1327ms.
+- T77 F3 (0,2): lore quote only, no reward. Exploring east. 1322ms.
+- T78 F3 (1,2) Broken Alcove: duplicate Saint's Phalanx + gold loot. Taking. 1456ms.
+- T79 F3 (1,2): duplicate Phalanx is weak (+1/+1/+3 vs equipped +5/+2/+6) - same name, different stats. Keeping for sale. 1239ms.
+- T80 F3 (2,2) Ash-Silted Landing: merchant. Approaching. 1297ms.
+- T81 F3 (2,2) merchant: gold 257. Buying Studded Leather (59g). 2160ms.
+- T82 F3 merchant: Studded Leather bought (198g). Checking inventory to equip/sell. 1675ms.
+- T83 F3 merchant: inventory checked. Equipping Studded Leather, selling weak Phalanx (#7) and Jerkin (#5). 1687ms.
+- T84 F3 merchant: equip rejected in shop context; sold weak Phalanx +20g, Jerkin +16g. Leaving to equip. 1071ms.
+- T85 F3 (2,2): Studded Leather equipped; HP31/68 ATK17 DEF8 CRIT11% gold234. Exploring east. 1137ms.
+- T86 F3 (3,2) Ember Matron's Lair: elite 46 HP. HP31/68. Using Strength Elixir. 1233ms.
+- T87 F3 combat: Strength Elixir = permanent +2 ATK (19), enemy mutated, burn 2 (HP~29). Attacking Matron. 1210ms.
+- T88 F3 combat: hit Matron 17 (29 left), took 5 + burn 1 (HP~23). Hammer Toss x1.35 + Weaken. 1091ms.
+- T89 F3 combat: Hammer Toss 24 dmg + Weaken, Matron healed +12 (17 left). Attacking. 1078ms.
+- T90 F3 (3,2): Ember Matron dead (+11g, Hooksword, ransack +24g, Widow's Axe). Checking status/map. 1120ms.
+- T91 F3 (3,2): HP23/68 ATK19 DEF8 gold269. Exploring north. 1136ms.
+- T92 F3 (3,1) Toppled Bazaar: chest, stairs guarded east. Opening chest. 1121ms.
+- T93 F3 (3,1): chest TRAPPED first time (-6 HP, coins only). HP~17/68. Taking loot. 1080ms.
+- T94 F3 (3,1): trapped chest loot auto-added (+7g). HP17/68 - drinking Healing Potion before stair guards. 1138ms.
+- T95 F3 (3,1): potion +12 HP (again 12, max 68) -> HP29/68. Heading east to stair guards. 1106ms.
+- T96 F3 (4,1) Drowned Nave stairs: elite Marrow Knight 46 HP. HP29/68. Shield Bash. 1509ms.
+- T97 F3 combat: Shield Bash 20 dmg, knight stunned (26 left). Hammer Toss. 1178ms.
+- T98 F3 combat: Hammer Toss 25 dmg, knight at 1 HP guarded +6. Attacking. 1591ms.
+- T99 F3 (4,1): Marrow Knight dead (+9g, Grave-Worn Shroud). HP29/68. Exploring south. 1150ms.
+- T100 F3 (4,2) Crumbled Cellar: Shroud, potion + gold on floor. Taking. 1067ms.
+- T101 F3 (4,2): took Shroud, potion, +11g. Exploring east. 2408ms.
+- T102 F3 (5,2): empty room. Backtracking west x2 to lair, then south to (3,3). 1165ms.
+- T103 F3 (3,3) Mold-Choked Vault: lore tablet. Reading. 1039ms.
+- T104 F3 (3,3): reward lore +2 max HP/+2 HP -> 31/70. Routing north x2, east x2 to (5,1). 1442ms.
+- T105 F3 (4,1): east is solid rock (no room). Heading west x2 to last unexplored (2,1). 946ms.
+- T106 F3 (2,1) Sunken Archive: Duskbow, Bent Spear + gold. Taking. 1108ms.
+- T107 F3 (2,1): took Duskbow, Bent Spear (+5ATK+5%CRIT Venom), +16g. Equipping Bent Spear. 1105ms.
+- T108 F3 (2,1): Bent Spear equipped; ATK21 CRIT16% HP31/70 gold312. F3 cleared, descending. 1580ms.
+- T109 F4 (3,2) Toppled Bazaar: omen Blood Moon. Drinking potion before exploring. 1592ms.
+- T110 F4 (3,2): potion +12 -> 43/70. Exploring west. 1732ms.
+- T111 F4 (2,2) Crumbled Cellar: Ashen Cloak, Ashwood Club + gold. Taking. 1308ms.
+- T112 F4 (2,2): took Ashen Cloak (+2HP), Ashwood Club (+4ATK Aegis) - both inferior, keep. Exploring north. 1899ms.
+- T113 F4 (2,1) Broken Alcove: Idol offers cursed Martyr's Crown (+3ATK +-4HP +8%CRIT) vs smash +20g. Inferior to Phalanx, curse unknown -> smash. 1550ms.
+- T114 F4 (2,1): idol smashed +20g. Exploring west. 1671ms.
+- T115 F4 (1,1) Rat Warren: chest dead-end. Opening. 1770ms.
+- T116 F4 (1,1): chest untrapped. Taking loot. 2350ms.
+- T117 F4 (1,1): took Dagger (+4), Jerkin, potion +17g - all inferior. Back east x2 to (3,1). 1995ms.
+- T118 F4 (3,1) Grave-Warden's Lair: elite 63 HP. HP43/70. Shield Bash. 2392ms.
+- T119 F4 combat: Shield Bash 23 dmg, stunned (40 left). Hammer Toss. 2836ms.
+- T120 F4 combat: Hammer Toss 26 dmg, warden 14 left +7 block. Attacking. 1215ms.
+- T121 F4 combat: hit 10 (7 blocked), poison 1, took 6 (HP~37). Warden at 3 HP - finishing. 1011ms.
+- T122 F4 (3,1): Grave-Warden dead (+14g, ransack +28g, drops). Exploring east. 1017ms.
+- T123 F4 (4,1) Flooded Passage: lore tablet, stairs guarded east. Reading. 927ms.
+- T124 F4 (4,1): lore quote only. Heading east to stair guards. 899ms.
+- T125 F4 (5,1) stairs: elite Cinder Wraith 46 HP. HP37/70. Shield Bash. 1200ms.
+- T126 F4 combat: Shield Bash 23 dmg, stunned (23 left). Hammer Toss. 1594ms.
+- T127 F4 (5,1): Cinder Wraith dead in 2 hits, HP37/70. Exploring south. 1195ms.
+- T128 F4 (5,2) Bone-Chalked Grotto: lore tablet. Reading. 1027ms.
+- T129 F4 (5,2): same lore quote as T124 (repeat). Exploring west. 1086ms.
+- T130 F4 (4,2) Storage Nook: Bronze Ring + gold. Taking, then west. 1179ms.
+- T131 F4 (4,2): took Bronze Ring +19g. Routing west then south to (2,3). 1436ms.
+- T132 F4 (2,3) Chapel of Dust: Iron Locket, Duskbow + gold. Taking. 991ms.
+- T133 F4 (2,3): took Iron Locket (+6ATK...) & Duskbow (+4), +13g. Bronze Ring found (+6/+2/+7/+5% Venom) beats Phalanx - equipping. 1409ms.
+- T134 F4 (2,3): Bronze Ring equipped; ATK22 CRIT21% HP37/71 gold453. Routing to stairs (5,1). 1184ms.
+- T135 F5 (1,1) Hall of Cinders: entry, exits east. Drinking potion before gauntlet. 1292ms.
+- T136 F5 (1,1): potion +12 -> 49/71. F5 is linear 1x5 corridor. Going east. 1329ms.
+- T137 F5 (2,1): gauntlet fight 1 - Grave-Warden 57, Revenant 34. HP49/71. Shield Bash revenant. 1133ms.
+- T138 F5 combat: Shield Bash 26 dmg, revenant stunned (8 left), warden guarded +10. Finishing revenant. 1192ms.
+- T139 F5 combat: revenant dead, warden crit 21 (HP~28/71). Hammer Toss on warden. 1339ms.
+- T140 F5 combat: Hammer Toss 25 dmg, warden 32 left, took 1 (HP~27). Attacking. 1194ms.
+- T141 F5 combat: hit 19 + poison 1, warden 12 left +10 block. Attacking. 1226ms.
+- T142 F5 (2,1): fight 1 won via poison tick. HP~21/71. Going east. 1270ms.
+- T143 F5 (3,1): loot room - Bone Plate, Shroud + gold. Taking. 1289ms.
+- T144 F5 (3,1): loot taken (+22g). HP~21/71 - drinking Healing Potion before fight 2. 1363ms.
+- T145 F5 (3,1): potion +12 -> HP~33/71. Going east into fight 2. 1227ms.
+- T146 F5 (4,1): fight 2 - Hollow Knight 44, Ashen Thrall 31. HP33/71. Shield Bash thrall. 1212ms.
+- T147 F5 combat: Shield Bash 27 dmg, thrall stunned (4 left). Finishing thrall. 923ms.
+- T148 F5 combat: thrall dead, took 5 (HP~28). Hammer Toss on Hollow Knight. 1508ms.
+- T149 F5 combat: Hammer Toss 26 dmg, knight 18 left, took 3 (HP~25). Attacking. 888ms.
+- T150 F5 (4,1): Hollow Knight crit-killed (40 dmg). HP~25/71. Drinking Greater Healing Potion. 1453ms.
+- T151 F5 (4,1): Greater Potion +26 HP -> 51/71. Entering King's room. 2214ms.
+- T152 F5 (5,1) The Ashen Throne: KING 95 HP. Shield Bash 19 dmg, stunned (76 left). 1921ms.
+- T153 F5 vs King: Hammer Toss CRIT 61 (15 left), phase-2 Crown of Cinders burn + roar summons. 1725ms.
+- T154 F5 vs King: attack 21 dmg - KING FALLS. === THE ACCOUNTING === Floor 5, Kills 14, Combat rounds 34, Gold 537, Damage dealt to King 101, Embers +272 (total 278), NG+1 begins. VICTORY. 1783ms.
