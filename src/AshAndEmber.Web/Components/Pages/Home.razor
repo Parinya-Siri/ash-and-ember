@@ -1,0 +1,96 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using AshAndEmber.Core
+@using AshAndEmber.Web.Services
+@inject GameSession Session
+
+<PageTitle>Ash &amp; Ember</PageTitle>
+
+<h1>Ash &amp; Ember</h1>
+<p class="muted">Web UI over the same game core as the CLI. Type commands, or use the quick buttons.</p>
+
+@if (Session.ResumeNeeded)
+{
+    <div class="resume">
+        <p>A descent is already in progress (floor @Session.Run!.State.Floor). Continue?</p>
+        <button class="btn" @onclick="Session.ContinueRun">Continue</button>
+        <button class="btn danger" @onclick="Session.AbandonRun">Abandon run</button>
+    </div>
+}
+else if (Session.ShouldQuit)
+{
+    <p class="muted">Session ended. <a href="">Start a new session</a></p>
+}
+else
+{
+    @if (Session.Run is { } run)
+    {
+        <section class="panel">
+            <div><strong>@run.State.Player.Class.Name</strong> — Floor @run.State.Floor · @run.State.Context</div>
+            <div class="hpbar" title="HP @run.State.Player.Entity.Hp/@run.State.Player.Entity.MaxHp">
+                <div class="hpfill" style="width:@HpPercent(run) %"></div>
+            </div>
+            <div>HP @run.State.Player.Entity.Hp/@run.State.Player.Entity.MaxHp · ATK @run.State.Player.Entity.BaseAttack · DEF @run.State.Player.Entity.BaseDefense · CRIT @run.State.Player.Entity.CritChance% · Gold @run.State.Gold · Kills @run.State.Kills · Combat rounds @run.State.Turns</div>
+            @if (run.State.Player.Inventory.Count > 0)
+            {
+                <div>Inventory: @string.Join(" · ", run.State.Player.Inventory.Select(i => $"{i.Name} ({i.ShortSummary()})"))</div>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="panel">
+            <div>Sanctum — Embers: @Session.Meta.Embers · Runs: @Session.Meta.Stats.Runs · Wins: @Session.Meta.Stats.Wins · Deaths: @Session.Meta.Stats.Deaths</div>
+        </section>
+    }
+
+    <div class="log" @ref="_logEl">
+        @foreach (var line in Session.Log)
+        {
+            <div class="log-line kind-@line.Kind.ToString().ToLowerInvariant()">@line.Text</div>
+        }
+    </div>
+
+    <div class="quick">
+        <button class="btn" @onclick='() => Send("look")'>LOOK</button>
+        <button class="btn" @onclick='() => Send("status")'>STATUS</button>
+        <button class="btn" @onclick='() => Send("inventory")'>INVENTORY</button>
+        <button class="btn" @onclick='() => Send("map")'>MAP</button>
+        <button class="btn" @onclick='() => Send("help")'>HELP</button>
+        @if (Session.Run?.State.Context == RunContext.Dungeon)
+        {
+            <button class="btn" @onclick='() => Send("n")'>N</button>
+            <button class="btn" @onclick='() => Send("s")'>S</button>
+            <button class="btn" @onclick='() => Send("e")'>E</button>
+            <button class="btn" @onclick='() => Send("w")'>W</button>
+        }
+    </div>
+
+    <form class="command" @onsubmit="Submit" @onsubmit:preventDefault>
+        <input @bind="_input" placeholder="Enter command (e.g. look, go n, attack 1)…" autocomplete="off" autofocus />
+        <button class="btn" type="submit">Go</button>
+    </form>
+}
+
+@code {
+    private string _input = "";
+    private ElementReference _logEl;
+
+    protected override void OnInitialized() => Session.Initialize();
+
+    private void Send(string command)
+    {
+        Session.SendCommand(command);
+        StateHasChanged();
+    }
+
+    private void Submit()
+    {
+        if (string.IsNullOrWhiteSpace(_input)) return;
+        Send(_input.Trim());
+        _input = "";
+    }
+
+    private static double HpPercent(RunController run) =>
+        run.State.Player.Entity.MaxHp == 0 ? 0 : 100.0 * run.State.Player.Entity.Hp / run.State.Player.Entity.MaxHp;
+}

@@ -1,0 +1,20 @@
+.muted { color: #888; }
+.panel { border: 1px solid #444; border-radius: 6px; padding: .6rem .8rem; margin-bottom: 1rem; }
+.hpbar { height: 10px; background: #333; border-radius: 5px; overflow: hidden; margin: .4rem 0; }
+.hpfill { height: 100%; background: #c0392b; transition: width .2s; }
+.log { height: 24rem; overflow-y: auto; border: 1px solid #444; border-radius: 6px; padding: .5rem .8rem; margin-bottom: .6rem; white-space: pre-wrap; }
+.log-line { margin: .15rem 0; }
+.kind-damage { color: #e74c3c; }
+.kind-heal { color: #2ecc71; }
+.kind-warning { color: #f1c40f; }
+.kind-reward { color: #f39c12; }
+.kind-error { color: #e74c3c; font-weight: bold; }
+.kind-combat { color: #d485d4; }
+.kind-info { color: #5dade2; }
+.kind-flavor { color: #aaa; font-style: italic; }
+.quick { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.command { display: flex; gap: .4rem; }
+.command input { flex: 1; padding: .45rem; }
+.btn { padding: .45rem .8rem; cursor: pointer; }
+.btn.danger { color: #e74c3c; }
+.resume { border: 1px solid #f1c40f; border-radius: 6px; padding: .8rem; margin-bottom: 1rem; }
