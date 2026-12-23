@@ -1,0 +1,166 @@
+# RUNLOG — playtest 20261223-130131 (agent b7f62e)
+
+Sandbox: `C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\b7f62e\saves`
+Prod commit under test: `dc88f1d`
+Meta snapshot at start: Embers 44; upgrades vigor/might/ward rank 1; unlocked+selected class: ironclad; runs 2, wins 0, deaths 2, best depth 5; NextSeed 1006.
+
+## Smoke test
+- Smoke: `. run-turn2.ps1 -Commands @("look","quit")` → real game output (Ash & Ember banner, Sanctum, Embers 44, Ironclad). Quit clean. 823ms. Harness verified.
+
+## Run 1
+- T01 Sanctum: surveyed status/upgrades/classes. 44 Embers, Ironclad sel. Buying Vigor (survivability first).
+- T02: bought Vigor rank 2 (+4 max HP). Checking next costs.
+- T02: Vigor->2 (18g), Ward->2 (20g), 6 Embers left. Mirroring prior F5-reaching build (survivability).
+- T03 anomaly: 'upgrade ward' displayed 'Vigor rises to rank 2' + status showed stale 26 Embers (save file correct: 6, ward 2). Reproducing with plain status.
+- T04: repro attempt — 'upgrade might' (can't afford, 6g) + status; checking banner/status consistency after T03 anomaly.
+- T05: anomaly closed as likely-environmental (see F-01); entering run. Seed expect 1006.
+- T06 F1 (2,2) Broken Alcove: seed 1006, War Banner +1ATK, omen Shrines Wake (65% monster rooms). Info sweep: look/status/map/inv, then brief.
+- T07: full HP, potion in bag. Moving N to unknown (2,1). Omen warns dense monsters.
+- T08 F1 (2,1) Ash-Silted Landing: chest, no monsters. Opening at full HP.
+- T09: chest untrapped. Taking loot.
+- T10: took Hauberk(+1DEF,+4HP), Mace(+2ATK), 13g. Equipping both.
+- T11: ATK9 DEF5 HP42/46 gold23. Checking map before routing W/E from (2,1).
+- T12: routing W to (1,1); E stays for later.
+- T13 F1 (1,1) Whispering Gallery: chest, no monsters. Opening.
+- T14: chest untrapped. Taking loot.
+- T15: took Bone Totem(+1ATK,+3HP), Iron Mace(+3ATK), 18g (41 total). Equipping both.
+- T16: ATK11 DEF5 HP42/49 gold41. Moving W from (1,1).
+- T17 F1 (0,1) Drowned Nave: Old Blood shrine. Chose blood offering (-8HP, +1ATK) over 50% pray — guaranteed ATK compounds; potion backup at full-ish HP.
+- T18: blood taken (+1ATK run). Leaving shrine, checking HP delta (expect 34/49), heading E back to (1,1).
+- T19: back at (1,1). Blood shrine consumed (ATK12, HP34/49). 'leave' flavor generic-noop, not a bug. Mapping to route.
+- T20: sweeping N to (1,0).
+- T21 F1 (1,0) Crumbled Cellar: dead-end loot room. Taking Widow's Axe + gold.
+- T22: Widow's Axe +2ATK < Iron Mace equipped — keeping as spare. Gold 55. Backtracking S, then into unknown (1,2).
+- T23 F1 (1,2) Weeping Hall: loot room, no monsters. Taking Hex Charm + Bronze Ring + gold.
+- T24: equipping Hex Charm over Bone Totem (+2/+1/+3 vs +1/0/+3). Bronze Ring kept as spare. Gold 67.
+- T25: ATK13 DEF6 HP34/49 gold67. E through known (2,2), then into unknown (3,2).
+- T26 F1 (3,2) Storage Nook: lore tablet. Reading.
+- T27: lore +2maxHP/+2heal (36/51). Prior F-02 silent-heal confirmed FIXED in dc88f1d (RunController.cs:521-524 announces heal). N to unknown (3,1).
+- T28 F1 (3,1) Sunken Archive: Gilded Shrine + stair guards hinted E. Chose gold offering (-20g, random blessing) over 50/50 scrape — gold ample (67), blessing strengthens run.
+- T29: blessing = +5% CRIT (10% total), gold 47. Moving E into guard fight at stair.
+- T30 F1 (4,1) Collapsed Stairwell: stair guards Skeleton+Ghoul. Focusing Ghoul (no shield telegraph).
+- T31: Ghoul 14→1, Skeleton +3 block, took 1 dmg (DEF6 working). Finishing Ghoul.
+- T32: Ghoul dead (+9g, 56 total). Note: hit for 11 not 13 — enemy damage reduction or variance. Skeleton 12HP +3block. Attacking by name (F-01 renumber awareness).
+- T33: stairs cleared (Skeleton dead, +5g→61). Checking map: sweep remaining unknowns or descend?
+- T34: one unknown left (2,3). Sweeping: W,W to (2,1), S,S toward (2,3) (last move into unknown).
+- T35 F1 (2,3) Rat Warren: Skeleton+Leech (plague). Leech 10HP = one-shot target; killing it first to avoid DoT.
+- T36: CRIT 26 — Leech one-shot (+7g→68, Rat-Fur Bracelet dropped; Hex Charm stays equipped). Skeleton +3 block. Attacking.
+- T37: block mechanics visible: raw ~11, 3 blocked → 8 dmg (damage has variance; block subtracts after). Skeleton 4HP left. Took 1 (33/51). Finishing it.
+- T38: Skeleton dead (+6g→74). F1 fully swept. Grabbing floor loot if any, routing back to stairwell (4,1).
+- T39: descending to F2. HP 33/51, gold 74, potion held in reserve.
+- T40 F2 entry (4,2) Weeping Hall: Quiet Deep omen (enemies -10%, 35% monster rooms, no trapped chests). F1 recap: 2 shrines (blood+ATK, gilded+crit), 2 chests, 2 loot rooms, lore, 4 kills, stair pair cleared, HP 33/51 gold 74. F2 info sweep.
+- T41: F2 map 5x4, 10 unknowns. Entry (4,2) right side; heading W toward floor interior (stairs likely far).
+- T42 F2 (3,2) Whispering Gallery: loot room. Taking potion + spare mace + gold.
+- T43: 2 potions, gold 83. NOTE: spare Iron Mace rolled +2ATK vs equipped +3ATK (same-name diff stats — prior report UX note still true). W into unknown (2,2).
+- T44 F2 (2,2) Mold-Choked Vault: Ghoul+Dire Hound. Checking my abilities before committing (3rd fight, never looked).
+- T45: abilities = Rally(20% heal)/HammerToss(1.35x+weaken)/ShieldBash(1.2x+stun+4blk). Hammer Toss on Hound (15HP, evasion type) — kill-or-weaken.
+- T46: Hammer Toss killed Hound (15 dmg, +7g→90). Took 1 (32/51). Shield Bash on Ghoul (16HP) for dmg+block.
+- T47: Shield Bash one-shot Ghoul (+8g→98), Bent Spear +3 spare. HP 32/51. W into unknown (1,2).
+- T48: stair guards hinted N at (1,1). HP 32/51, 2 potions, Rally up. Approaching fight.
+- T49 F2 (1,1) Storage Nook: stair guards Plague Bearer(19)+Ghoul(16). Hammer Toss on Plague Bearer (burst+weaken DoT threat). [timing.csv Add-Content failed again — runner patched to AppendAllText]
+- T50: HT 16dmg (Bearer→3) +Weaken; Bearer 'mutated' — poison 2 dmg (29/51). Watching poison status. Finishing Bearer.
+- T51: Bearer dead (+11g→109). Poison ticking post-death (2→1, decaying?). HP 27/51. Hitting Ghoul (16HP).
+- T52: Ghoul→5. Poison tick skipped this round (decaying/expired?). HP 26/51. Finishing Ghoul.
+- T53: guards cleared (+11g→120). HP 26/51 — drinking potion before F3 (elite stairs ahead). Checking room loot.
+- T54: potion +12 (38/51), 1 potion left, gold 120. Descending to F3.
+- T55 F3 entry (5,2) Weeping Hall: Shrines Wake omen (65% monster rooms — dangerous combo). HP 38/51, 1 potion, gold 120. Info sweep.
+- T56: F3 8 unknowns. Sweeping W from (5,2).
+- T57 F3 (4,2) Ash-Silted Landing: Nameless Shrine. Chose whisper (heal 8) over gamble — HP scarcer than gold on 65% floor, 1 potion left.
+- T58: heal +8 (46/51). W into unknown (3,2).
+- T59 F3 (3,2) Drowned Nave: chest at 4-exit hub. Opening at 46/51.
+- T60: TRAPPED chest — needles -5 (41/51), 'coins and a dead spider'. Trapped-chest value smell: -5HP for pocket lint. Checking loot.
+- T61: trap chest net -5HP/+7g (silent gold add). Balance smell noted for report. N into unknown (3,1).
+- T62 F3 (3,1) Whispering Gallery: Idol of Pit revealed Martyr's Crown (+3ATK/-4HP/+8%CRIT cursed). Swap vs Hex Charm = +1ATK/+8%CRIT for -1DEF/-7maxHP + unknown curse mechanics → smashed for +20g.
+- T63: idol smashed (+20g→147). E into unknown (4,1).
+- T64 F3 (4,1) Collapsed Stairwell: lore tablet. Reading.
+- T65: lore flavor-only. (4,1) dead-end spur. Backtracking S,W,W toward unknown (2,2).
+- T66 F3 (2,2) Chapel of Dust: Old Blood shrine + stair guards hinted S. Blood offering again (-8HP→33/51, +1ATK→14). Potion held for post-fight.
+- T67: blood taken (ATK14, 33/51). S into stair guards.
+- T68 F3 (2,3) Toppled Bazaar: ELITE Cinder Wraith 35HP at stair. HP 33/51. Hammer Toss opener (1.35x + weaken).
+- T69: HT 18 (Wraith→17); Wraith applied BURN to me (2/round, 30/51). Shield Bash finisher (17HP).
+- T70: SB 16 (Wraith→1, stunned), burn tick 1 (29/51). Finishing.
+- T71: elite down (+13g→160). Duskbow +3ATK of Cinders dropped — equipping (Burn proc > plain mace). Checking room loot + burn status.
+- T72: Duskbow equipped, my burn expired post-combat. HP 29/51 → drinking potion before F4 sweep of (3,3),(5,3).
+- T73: potion +12 (41/51), 0 potions. E into unknown (3,3).
+- T74 F3 (3,3) Grave-Warden's Lair: LAIR Grave-Warden 48HP. 0 potions! Hammer Toss opener; Rally held as insurance.
+- T75: CRIT HT 37! (Warden→11, +6 blk guard). SB finisher through block.
+- T76: SB 5 thru block (Warden→6, stunned). Finishing hit.
+- T77: lair +35g→195, Jerkin spare (Hauberk better). Zero dmg lair fight. Backtracking to sweep last room (5,3).
+- T78 F3 (5,3) Crumbled Cellar: lore tablet. Reading — last F3 room.
+- T79: lore repeat text (pool). F3 done: 3 shrines, elite+lair cleared, Duskbow. Back to stairwell (2,3).
+- T80: descending to F4. HP 41/51, 0 potions, gold 195.
+- T81 F4 entry (0,3) Sunken Archive: Quiet Deep omen (35% monsters, no trapped chests). Single-exit entry. Info sweep.
+- T82: F4 8 unknowns, entry (0,3) bottom-left. N into (0,2).
+- T83: (0,2) empty junction. E into (1,2) — row 2 all unknown, likely main corridor.
+- T84: corridor (1,2) empty. E toward (2,2).
+- T85 F4 (2,2) Bone-Chalked Grotto: 2x Iron Mace (dupes→sell) + gold. Taking, E toward (3,2).
+- T86 F4 (3,2) Rat Warren: TRIPLE room Acolyte24+Golem38+Stalker27 (Quiet Deep?!). 0 potions. HT on Stalker (poison threat) — 19dmg+weaken expected.
+- T87: HT 19 (Stalker→8). BAD round: burn+poison applied (4/rd), HP 36/51. Golem +6blk. Killing Stalker (DoT source) first.
+- T88: Stalker dead (+11g→206). DoTs decaying (1/1). HP 32/51. SB on Acolyte (24→~7, stun+4blk).
+- T89: SB 17 (Acolyte→7, stunned). Golem 0 dmg (4blk absorbed). DoTs gone. HP 32/51. Finishing Acolyte.
+- T90: Acolyte dead (+13g→219), dropped plain Duskbow (no Cinders — spare). Golem guarding (+6blk). Grinding.
+- T91: Golem 4 thru blk + burn1 (→33). Took 1 (31/51). No DoTs on me. Continuing.
+- T92: Golem→20 (12+burn1, no guard round). Took 1 (30/51).
+- T93: Golem→10, guarding (no attack). HP 30/51. Pressing.
+- T94: Golem→4, took 2 (28/51). Finishing.
+- T95: triple room cleared (+11g→230). Serrated Dagger +5ATK of Venom dropped — equipping over Duskbow (+3). Duskbow→spare/sell.
+- T96: ATK16 now. HP 28/51, 0 potions, gold 244. Backtracking W to (0,2), then N into unknown (0,1). Remaining F4 unknowns: (0,0),(1,0),(2,0),(0,1).
+- T97 F4 (0,1) Mold-Choked Vault: MERCHANT. Browsing stock — potions priority (0 held, HP 28/51, 244g).
+- T98: merchant stock: potions 20g, Robes+Venom 39g, Duskbow+4 47g (< my +5 dagger), Curseling 30g (pass), Teleport 25g. Buying potion #1, re-looking (renumber warning).
+- T99: bought potion #1 (224g). Renumber confirmed. Buying re-numbered potion [1].
+- T100: 2 potions bought (204g). Buying Pilgrim's Robes [3] (39g→165): +1DEF/+7HP/Venom vs Hauberk +1DEF/+4HP.
+- T101: robes bought (165g). Leaving shop context to equip, then inventory scan for selling.
+- T102: inventory scan (4 Iron Maces legit dupes). Testing name-based sell on Soldier's Shortsword to check sell value/mechanics.
+- T103: name-based sell works (Shortsword +11g). Batch-selling 9 unique-name junk items.
+- T104: 9 junk sold (+146g→311). Selling 4 Iron Maces + 2 Duskbows by repeated name (first-match removal).
+- T105: F-02 (affix value) + F-03 (consumable text) recorded. Gold 425, 2 potions. N into unknown (0,0) — last F4 unknowns: (0,0),(1,0),(2,0).
+- T106: 'n' in shop context correctly rejected; leave then N to (0,0).
+- T107 F4 (0,0) Weeping Hall: Gilded Shrine. Offering -20g for random blessing (gold abundant, scrape EV is coin I don't need; HP 28/54).
+- T108: blessing +6maxHP/+6heal (34/60) — heal announced (prior F-02 fix confirmed). E into unknown (1,0).
+- T109 F4 (1,0): lore tablet + stair guards E. Reading tablet.
+- T110: lore flavor-only. Prepping for stair guards: potion now (34→46/60), keep 1 for F5/King.
+- T111: gold 416 reconciled (436-20). HP 46/60, 1 potion. E into stair guards at (2,0).
+- T112 F4 (2,0) Drowned Nave: stair ELITE Cinder Wraith 38HP (F3 rematch). HP 46/60. HT opener.
+- T113: CRIT HT 45 one-shot elite (+14g→430, Rusted Shortsword +4 spare). F4 clear. Resting pre-F5 (35% ambush risk accepted).
+- T114: rest +14 no ambush → 60/60 FULL. Descending to F5. Kit: 1 potion, ATK16/DEF6/CRIT10%, all abilities ready, gold 430.
+- T115 F5 entry (1,3) Hall of Cinders: no omen line (boss floor?). Single exit E. Info sweep before gauntlet.
+- T116: F5 = straight 5-room corridor (1,3)→(5,3). Pushing E into gauntlet fight 1.
+- T117 F5 gauntlet 1 (2,3): Ember Matron 49 + Venom Stalker 30. HT on Matron (burst+weaken); plan: focus Matron 3 rds, then Stalker.
+- T118: CRIT HT 47! Matron→2. Double DoT (burn+poison 2ea) + Stalker hit 4 → 52/60. Finishing Matron.
+- T119: Matron dead (+16g→446) + ransack +32g→478 & Widow's Axe (+4/+6%CRIT/Cinders) — axe≈dagger EV, keeping dagger (venom w/ robes). DoTs 3/rd → 47/60. Hitting Stalker (30).
+- T120: Stalker→16, VEIL'd ('next strike passes through'). DoT exchange 1:1 (46/60). Defend: absorb its hit, preserve strike economy vs Veil uncertainty.
+- T121: defend +7blk absorbed Stalker hit (0 dmg) BUT poison applied thru block (hit landed — block≠evasion, noted). 2 poison (44/60). Stalker ~16. Attacking.
+- T122: Veil ate strike (miss) but poison proc still applied (DoT thru miss ✓). Stalker→15, took 5 (39/60). Veil spent — attacking.
+- T123: Stalker dead (14+1 poison). NO gold line on kill — checking gold/loot anomaly.
+- T122: Stalker DoT-killed by poison tick — NO falls!/gold/drop/kill-credit. **F-04 CRITICAL found** (EndRound loop over filtered LiveEnemies can never fire; King DoT death = no victory path). Evidence captured.
+- T123: verified gold unchanged 478 (theft confirmed). F-04 written to FINDINGS + evidence/F-04-dot-kill.txt. HP 38/60.
+- T124: prepping for gauntlet fight 2: potion now (38→50/60), abilities all ready.
+- T125: potion → 50/60, 0 potions left. E into gauntlet fight 2.
+- T126 F5 (3,3): loot room (potion! + dagger/jerkin spares). Taking all → 1 potion back, then E toward King.
+- T127 F5 gauntlet 2 (4,3): TWO Cursed Revenants 40HP each. Same names — number targets (F-01 renumber awareness). HT on [1].
+- T128: HT 21 ([1]→19, weakened). Took 11 (2+8+poison) → 39/60. Revenants apply poison on hit. Focusing [1].
+- T129: [1]→5 (13+poison). Took 14 (8+5+poison) → 25/60 — 42%! SB on [2]: stun+4blk+19dmg,控board.
+- T130: SB 16 ([2]→24, stunned) BUT [1] CRIT 16 (12 net) + poison → 12/60, 20%! Safe window: [2] stunned, killing [1] (5HP) with no retaliation.
+- T131: [1] dead (+16g→513) BUT stun expired on apply-round — [2] hit 7 → **5/60 HP, 8%!** Plan: Rally now (12, keep potion for King), HT next ([2]24→3+weaken), finish R3.
+- T132: Rally +12, took 7 → 10/60. HT on lone Revenant (24HP → ~3 + weaken).
+- T133: HT 18 ([2]→6, weakened hit 3+poison) → 6/60. Finishing blow.
+- T134: gauntlet CLEARED (Revenant[2] dead, +17g→530, Robes spare). Survived at single digits. Assessing for King.
+- T135: POST-KILL poison ticks → **2/60**! Potion now (14/60). King next door — checking his stats in code before entering.
+- T136: King stats (code): 95HP/ATK10/DEF4, P2 thralls+enrage@60%, P3 crown burn+1.25x@30%. At 14HP = unwinnable math. Resting for +14 (35% ambush accepted).
+- T137: AMBUSH — Ashen Berserker 53HP at 29/60, 0 potions. Flee=50%/fail-costs a hit; fight math w/ weaken+stun: ~14-24 dmg taken = survive. HT opener.
+- T138: HT 17 (→36, weakened), took 7 → 22/60. SB: 15+stun (skip his action) > plain attack exchange.
+- T139: SB 17 (→19, stunned, took 0). His wakeup round: plain attack (12+poison→6), eat ~7.
+- T140: took 12 → 10/60 (17%!). Berserker→6. Finishing — it dies before its action phase.
+- T141: Berserker dead (+13g→543, Bent Spear spare). **10/60 HP, 0 potions** entering King room. Plan: SB stun opener (free round), Rally, mitigate.
+- T142 **KING FIGHT**: Ashen King 95HP vs me 10/60. SB opener: 15dmg + stun (skip his R1 action).
+- T143: KING R2 — DEFEND (block 7) vs CLEAVE ~5-10 (crit could kill at 10HP). F-05 (article dup) recorded.
+- T144: DEFEND ate CLEAVE (0 dmg, 4 blocked). King→77. R3 Rally (+12→22) before eating ASH BOLT+Burn.
+- T145: Rally+12, Bolt 2+Burn(2stk) → 18/60. HT on King (77→~57, weaken Cleave). Burn ticking.
+- T146: HT 17 (King→60), weakened Cleave 3, burn 1 → 14/60. SB: stun skips ASH BOLT (dmg+burn refresh) + 15-18 dmg → Phase2 @end rd.
+- T147: SB 18 (King→42) + stun skipped Bolt. PHASE 2: 2 thralls + enrage. At 14/60 vs ~6-11/rd incoming: DEFEND (blk7), Rally next rd.
+- T148: **3/60 HP (5%)!** Block pool eaten by King's ruin; thralls 5+4+burn2 through. Incoming ~14-21/rd = certain death. FLEE (50%): retreat, rest, re-engage King (42HP persists).
+- T149: FLEE SUCCESS → (4,3) at 3/60. No heals on F5 except rest. Resting +15 (35% ambush accepted — re-entering King at 3HP = death).
+- T150: rest is once-per-room (already used at (4,3) — QA checklist item behaves). W to (3,3), resting there (+15, 35% ambush).
+- T151: rest→+15 (18/60) but AMBUSH again: Stalker35+Berserker53 vs 18HP. Fight=death. FLEE (50%).
+- T152 **DEATH**: flee failed (50%) — Stalker CRIT 15 + Berserker 14 → dead at 18/60. Accounting: floor 5, Kills 18 (under-counted: F-04 DoT kill skipped credit), rounds 51, gold 543, **King damage 53/95**, +75 Embers (total 81). Run 1 ends in death F5 — King reached, brought to ~56%, fled, died to ambush re-engage.
+- T153: reviewing sandbox meta post-accounting for report.
