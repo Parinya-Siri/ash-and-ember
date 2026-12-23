@@ -1,0 +1,152 @@
+# Run log — playtest 20261223-145044 (agent a5532c)
+- Setup: prod `main` @ `e76a7d1`; sandbox `C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\a5532c\saves`; seeded from live meta (44 Embers, vigor/might/ward r1, ironclad, NextSeed 1006, NgPlus 0). Arguments: none.
+
+- T00 smoke: look+quit OK (1020ms); seeded Sanctum 44 Embers.
+- T01 sanctum: status/upgrades/classes - 44 Embers, Ironclad, upgrades r1 (849ms).
+- T02 sanctum: upgrade vigor r1->r2 (18E, 669ms) - vig r2.
+- T03 sanctum: upgrade might r1->r2 (20E, 868ms) - 6E left, vig/might r2, ward r1.
+- T04 Run1 F1 seed1006 WarBanner+1ATK, ShrinesWake omen; start (2,2) HP42 ATK9 DEF4. ->N (1385ms).
+- T05 F1 (2,1) Ash-Silted Landing: chest present; opening (1383ms).
+- T06 F1 (2,1) chest opened safely (1395ms).
+- T07 F1 (2,1): loot Rusted Hauberk+Flanged Mace+13g (1676ms).
+- T08 F1 (2,1): equipped Mace+Hauberk (1387ms).
+- T09 F1 (2,1): ATK10 DEF4 HP42/46 gold23 (1132ms). ->W
+- T10 F1 (1,1) Whispering Gallery: chest, opening (960ms).
+- T11 F1 (1,1) chest opened safely (1178ms).
+- T12 F1 (1,1): +2 items +18g (1055ms).
+- T13 F1 (1,1): Bone Totem +1ATK/+3HP, Iron Mace +3ATK (928ms).
+- T14 F1 (1,1): ATK12 HP42/49 gold41 (1217ms). ->W
+- T15 F1 (0,1) Drowned Nave: Old Blood shrine (1138ms).
+- T16 F1 (0,1): offered blood -8HP +1 ATK (1146ms).
+- T17 F1 (0,1): HP34/49 ATK13 (1181ms). Back E then N
+- T18 F1 (1,0) Crumbled Cellar: Widow's Axe+gold (1066ms).
+- T19 F1 (1,0): Widow's Axe +2ATK (worse, keep) +14g (1104ms). ->S,E,E
+- T20 F1 (3,1) Sunken Archive: Gilded Shrine; east=stairs guarded. Scraping (1307ms).
+- T21 F1 (3,1): scraped +25g (815ms). ->E toward stairs
+- T22 F1 (4,1) Collapsed Stairwell: stairs + Bleak Skeleton 12HP, Ghoul 14HP (1032ms).
+- T23 F1 combat: abilities Rally/HammerToss/ShieldBash, HP34 (1107ms). Hammer Toss->Ghoul
+- T24 F1 combat: Hammer Toss killed Ghoul (16dmg) +8g; Skeleton +3 Block (1294ms).
+- T25 F1 combat: hit Skeleton 6 (3 blocked), took 1 dmg (1149ms).
+- T26 F1 combat: Skeleton fell 12dmg. Victory, HP ~33 (1200ms).
+- T27 F1 (4,1): stairs clear, HP33 gold95 (1868ms). ->W,S explore
+- T28 F1 (3,2) Storage Nook: lore tablet (1576ms).
+- T29 F1 (3,2): lore tablet flavor only (1207ms). ->W,S
+- T30 F1 (2,3) Rat Warren: Skeleton+Leech(plague) ambush (1476ms). Hammer->Leech
+- T31 F1 combat: Leech fell 19dmg +9g, drops Iron Buckler; Skeleton +3Block (1330ms).
+- T32 F1 combat: hit Skeleton 9 (3 blocked), took 1 (1257ms).
+- T33 F1 combat: Skeleton fell 10dmg. Victory; take all=nothing (1348ms).
+- T34 F1 (2,3): Buckler in inventory (1608ms). ->N,W to (1,2)
+- T35 F1 (1,2) Weeping Hall: Hex Charm, Bronze Ring, gold (1299ms).
+- T36 F1 (1,2): Hex Charm+Bronze Ring+12g (1400ms). Equip Hex.
+- T37 F1 (1,2): Hex Charm equipped ATK14 DEF5 HP32/49 gold123 (1351ms). ->stairs
+- T38 F1 (4,1) stairs reached (1384ms). Descending F2
+- T39 F2 (5,2) Ember Bloom omen (1570ms). ->W
+- T40 F2 (4,2) Chapel of Dust: Leather Jerkin, potion, gold (1762ms).
+- T41 F2 (4,2): Jerkin (same as Hauberk), 2nd potion, +14g gold137 (1439ms). ->S
+- T42 F2 (4,3) Storage Nook: merchant (2108ms).
+- T43 F2 (4,3) merchant stock 7 items, gold137 (1909ms). Buy Strength Elixir
+- T44 F2 (4,3): bought Strength Elixir 35g, gold102 (1448ms).
+- T45 F2 (4,3): Elixir is USE item, ATK still 14 (1659ms). Using it.
+- T46 F2 (4,3): used Elixir ATK16 (669ms). ->W
+- T47 F2 (3,3) Ash-Silted Landing: Idol of the Pit, cursed Thornmail (+2ATK, +-4HP CURSED) (977ms). Smash
+- T48 F2 (3,3): smashed idol +20g (842ms). ->W
+- T49 F2 (2,3) Whispering Gallery: Gilded Shrine (1036ms). Offer -20g
+- T50 F2 (2,3): blessing +5% crit (893ms). Back E,E,N,W
+- T51 F2 (4,2): W blocked rock (886ms). ->E,N
+- T52 F2 (5,1) Bone-Chalked Grotto: Chain Shirt+gold (868ms).
+- T53 F2 (5,1): Chain Shirt +1DEF/+3HP (worse), +10g (1347ms). ->N
+- T54 F2 (5,0) Crumbled Cellar: tablet (1072ms). Read then ->W
+- T55 F2 (4,0) Drowned Nave: stairs W guarded (1372ms).
+- T56 F2 (3,0) Sunken Archive stairs: Dire Hound 17, Ghoul 18 (1122ms). Hammer->Ghoul
+- T57 F2 combat: Hammer crit? 24 dmg killed Ghoul, Hound hit 1 (1614ms).
+- T58 F2 combat: missed Hound (evade), took 2 (1004ms).
+- T59 F2 combat: hit Hound 15, Veil next strike passes (1152ms).
+- T60 F2 combat: Veil strike missed, Hound crit 5 (1253ms). HP24.
+- T61 F2 combat: Hound still 2/17 (1254ms).
+- T62 F2 combat: missed again, took 1, Hound 2HP (1401ms). Shield Bash
+- T63 F2 combat: Shield Bash killed Hound +8g, +4 Block (1293ms). HP~23.
+- T64 F2 (3,0): potion +12 HP35 (2873ms). ->E,E,S explore (4,1)/(3,1)
+- T65 F2 (5,1): (4,1)/(3,1) are no-room '.' (1872ms). ->S to (5,2)
+- T66 F2 (5,2) (1347ms). ->S to (5,3)
+- T67 F2 (5,3) Flooded Passage: chest (1135ms).
+- T68 F2 (5,3): chest opened safely (973ms).
+- T69 F2 (5,3): chest +21g, new Bronze Ring +2ATK/+1DEF/+4HP (1538ms).
+- T70 F2 (5,3): Bronze Ring equipped HP35/50 (1468ms). ->stairs, down F3
+- T71 F2 (5,1): west blocked, no stairs (1266ms). ->N,W,W,down
+- T72 F3 (1,3) Blood Moon omen +10% enemies (2689ms). ->W
+- T73 F3 (0,3): tablet (1548ms). Read ->E,N
+- T74 F3 (1,2) Old Blood shrine (1664ms). Offer blood
+- T75 F3 (1,2): blood -8HP +1ATK=17 (1823ms). ->N
+- T76 F3 (1,1) Mold-Choked Vault: chest (1952ms).
+- T77 F3 (1,1): TRAPPED chest -6HP, coins+spider (2304ms).
+- T78 F3 (1,1): trapped chest gave only +6g, HP21 (1932ms). Potion ->W
+- T79 F3 (0,1) Rat Warren: Flanged Mace+gold (1958ms).
+- T80 F3 (1,1): Flanged Mace +18g (1763ms). E blocked. ->S,E
+- T81 F3 (2,2) Bone-Chalked Grotto: Duskbow, Bronze Ring, gold (1866ms).
+- T82 F3 (2,2): Duskbow +3ATK (=Mace), Ring +1/+1 (1829ms). ->E
+- T83 F3 (3,2) Ember Matron LAIR 46HP vs HP33 (2274ms). Hammer Toss
+- T84 F3: Hammer CRIT 50 killed Matron 1-shot, lair +24g Ashwood Club (1655ms).
+- T85 F3 (3,2): Ashwood Club +3ATK auto-inv (909ms). ->E
+- T86 F3 (4,2) Idol: Leaching Band +2/+1/+-5HP CURSED (1146ms). Smash
+- T87 F3 (4,2): smashed idol +20g (1000ms). ->S
+- T88 F3 (4,3) Broken Alcove: chest (1483ms).
+- T89 F3 (4,3): TRAPPED chest -6HP, coins only (1041ms). ->W
+- T90 F3 (3,3) Ash-Silted Landing: Iron Locket+gold (988ms).
+- T91 F3 (3,3): Iron Locket +1ATK (weak), +17g (1582ms). ->W
+- T92 F3 (2,3) merchant (1095ms).
+- T93 F3 (2,3) merchant: Serrated Dagger +4ATK 47g (1582ms). Buy it
+- T94 F3 (2,3): bought Dagger 47g, gold218 (1278ms). Buy potion, equip, drink.
+- T95 F3 (2,3): Dagger equipped ATK18, potion HP39, gold198 (1235ms). ->W
+- T96 F3 (1,3) (1397ms). ->E,E,N to (3,1)
+- T97 F3 (3,2) lair (1093ms). ->N
+- T98 F3 (3,1) Toppled Bazaar: stairs N guarded (1362ms).
+- T99 F3 (3,0) Chapel: ELITE Cinder Wraith 39HP (1301ms). Hammer Toss
+- T100 F3 combat: Hammer missed, took 7 (963ms). Shield Bash
+- T101 F3 combat: Shield Bash 19dmg, stunned (1179ms).
+- T102 F3 combat: hit Wraith 15, took 8 + burn 2 (1185ms).
+- T103 F3 combat: missed, veiled, burn 1 (1334ms). HP21.
+- T104 F3 combat: veiled miss, took 7 (1325ms). HP14.
+- T105 F3 combat: potion attempt failed (none left), Wraith fell 15dmg (1313ms).
+- T106 F4 (5,1) ShrinesWake, HP14/50 no potions (1885ms). ->W
+- T107 F4 (4,1): Iron Locket, Duskbow, gold (1389ms).
+- T108 F4 (4,1): loot +13g, rested +12HP no ambush (1358ms). ->S
+- T109 F4 (4,2) merchant (1323ms).
+- T110 F4 (4,2) merchant: 2x potion 20g, Cinder Mace 59g, Elixir 35g (1524ms).
+- T111 F4 (4,2): bought potion 1, gold204 (1571ms).
+- T112 F4 (4,2): 2nd potion bought, gold184 (1434ms). Leave, drink, ->S
+- T113 F4 (4,3) Mold-Choked Vault: chest (1827ms). HP38.
+- T114 F4 (4,3): TRAPPED chest -9HP (2415ms). ->W
+- T115 F4 (3,3) Drowned Nave: Bone Cantor 30HP (1404ms). Hammer Toss
+- T116 F4 combat: Hammer 22dmg, took 1 (2614ms).
+- T117 F4 combat: Cantor fell 17dmg +12g, drops Flanged Mace +3ATK (1900ms). ->N
+- T118 F4 (3,2) Flooded Passage: Ashen Cloak, Ashwood Club, gold (2224ms).
+- T119 F4 (3,2): Ashen Cloak +2HP, Ashwood +4ATK Aegis, +17g (1695ms).
+- T120 F4 (3,2): Locket equipped ATK22 DEF5 CRIT13% HP28/52 (1356ms). ->E,N
+- T121 F4 (4,1) (1605ms). ->N
+- T122 F4 (4,0) Chapel: 3 enemies Hound25 Berserker46 Cantor30 (1052ms). Hammer->Berserker
+- T123 F4 combat: Hammer CRIT 50 killed Berserker, took 4+2 (1119ms).
+- T124 F4 combat: hit Cantor 21+venom, took 4+1 (1687ms).
+- T125 F4 combat: Cantor fell 18dmg (668ms). Hound veiled.
+- T126 F4 combat: veiled miss but poison applied, took 4 (1083ms).
+- T127 F4 combat: potion +12, hit Hound 19 (1100ms).
+- T128 F4 combat: Shield Bash veiled miss, took 4 (1051ms).
+- T129 F4 combat: Hound fell 23dmg (1111ms). ->W to (3,0)
+- T130 F4 (3,0) Idol: Martyr's Crown +3ATK/+8%CRIT CURSED (957ms). Smash ->W
+- T131 F4 (2,0) Grave-Warden LAIR 57HP vs HP17 (944ms). Hammer Toss
+- T132 F4 combat: Hammer 24dmg, Warden +6 Block (1140ms). Potion then attack
+- T133 F4 combat: no potion, hit 15 (6 blocked), took 9. HP8 (1280ms). Rally
+- T134 F4 combat: Rally +10, took 7 (1399ms). HP11.
+- T135 F4 combat: Warden fell 20dmg, drops Phalanx+Hooksword, lair +28g (1314ms).
+- T136 F4 (2,0): Phalanx+Hooksword, HP11 (848ms). Equip Phalanx ->W stairs
+- T137 F4 (1,0) Colossus 65HP vs HP11 (1141ms). Phalanx replaced Locket!
+- T138 F4 combat: can't equip in combat (1737ms). HP11 vs Colossus 65.
+- T139 F4 (2,0): fled Colossus safely (1123ms).
+- T140 F4 (2,0): Locket restored ATK22 (1663ms). HP11, resting
+- T141 F4 (2,0): rested +13 HP24 (1027ms). Rest again
+- T142 F4 (2,0): rest once/room, HP24 (1410ms). Duskbow ->W
+- T143 F4 (1,0) Colossus 65HP, HP24, Duskbow CRIT16% (1513ms). Hammer Toss
+- T144 F4 combat: Hammer 23dmg, took 9. HP15 (1448ms). Shield Bash
+- T145 F4 combat: Shield Bash 20dmg stunned (1241ms).
+- T146 F4 combat: hit 19+venom, took 12. HP3 (1121ms). Rally
+- T147 F4 combat: Rally +10, took 10. HP3 (1269ms). Defend
+- T148 F4 (1,0): DEFEND +7 Block, hit 5 (7 blocked) -> SLAIN. DEATH F4, 13 kills, +53E (2323ms) [F-01]
