@@ -267,7 +267,15 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
    (ideally) evidence. Triage the findings table (confirm/retract anything that dissolved on
    reflection — mark it, don't delete it).
 4. **Flip REPORT.md status to FINAL**, fill in the format below.
-5. **Summarize in chat**: headline bugs by severity, top 3 suggestions, run outcome, folder path.
+5. **Commit the playtest folder to `main`** — docs-only commit; reports are prod records tied to
+   the tested commit hash (code fixes still go through `dev`, never straight to main):
+   ```powershell
+   git add docs/playtest/<folder>
+   git commit -m "playtest: <one-line outcome> (prod <hash>)"
+   ```
+   Fresh dev work syncs from prod first (`git merge main` while on dev) so whoever implements
+   fixes can read the latest reports and findings.
+6. **Summarize in chat**: headline bugs by severity, top 3 suggestions, run outcome, folder path.
 
 ## 7. QA checklist (observe throughout play — record hits in FINDINGS.md immediately)
 
