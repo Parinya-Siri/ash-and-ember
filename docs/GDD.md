@@ -161,7 +161,8 @@ folder and the in-memory meta, so progress cannot resurrect on the next save.
   round-trips, progression gating, full AppController flows.
 - **Balance simulations:** `SimulationRunner.RunMany` — fresh meta (win rate 0,
   avg floor ~3, King engaged 0% of runs), endgame meta (win rate ~78–89%),
-  all-class progress scans, deadlock detection (command cap).
+  all-class progress scans, deep-start coverage (`startFloor` 2–3), deadlock
+  detection (command cap).
 - **CLI:** `ashandember --simulate N` runs the bot against your saved progress.
 
 ## 13. NG+
