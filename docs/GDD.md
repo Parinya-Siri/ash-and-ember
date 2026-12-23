@@ -1,4 +1,4 @@
-# ASHEN DEPTHS — Game Design Document
+# ASH & EMBER — Game Design Document
 
 **Genre:** Roguelite turn-based RPG, CLI (minimal text commands)
 **Platform:** Windows / any terminal, .NET 8
@@ -138,7 +138,7 @@ Test: `ProgressionArcTests.FocusedPlayerBeatsBossInAboutFifteenRuns` (bounds 10�
 
 ## 11. Saves
 
-JSON in `%APPDATA%\AshenDepths\`: `meta.json` (Embers, ranks, unlocks, lifetime
+JSON in `%APPDATA%\AshAndEmber\`: `meta.json` (Embers, ranks, unlocks, lifetime
 stats, seed counter, NG+ level) + `run.json` (autosaved after every command while
 a run is active; resumable, including the RNG position; deleted on
 death/victory/abandon). Corrupt saves fall back gracefully. `RESET YES` wipes the
@@ -152,7 +152,7 @@ folder and the in-memory meta, so progress cannot resurrect on the next save.
 - **Balance simulations:** `SimulationRunner.RunMany` — fresh meta (win rate 0,
   avg floor ~3, King engaged 0% of runs), endgame meta (win rate ~78–89%),
   all-class progress scans, deadlock detection (command cap).
-- **CLI:** `ashendepths --simulate N` runs the bot against your saved progress.
+- **CLI:** `ashandember --simulate N` runs the bot against your saved progress.
 
 ## 13. NG+
 

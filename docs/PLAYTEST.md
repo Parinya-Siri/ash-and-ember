@@ -1,4 +1,4 @@
-# Ashen Depths — Playtest Guide
+# Ash & Ember — Playtest Guide
 
 Instructions for the `/playtest` slash command (defined in `opencode.json` at the project root).
 Goal: **the agent plays the game itself, honestly, turn by turn — then writes a QA/playtest review.**
@@ -19,10 +19,10 @@ player's live saves or another agent's files:
   playtest** — everything you discover gets written there immediately (§1 rule 6). The player and
   other agents can read it live.
 - **Save sandbox**: `<workdir>\saves\`. Every game launch (including `--simulate`) MUST set
-  `ASHEN_DEPTHS_SAVE_DIR=<workdir>\saves` first (the runner script below does this). The game
+  `ASH_AND_EMBER_SAVE_DIR=<workdir>\saves` first (the runner script below does this). The game
   honors this env var; `SaveDirectoryOverride` still wins over it (tests), and unset/empty means
-  the default `%APPDATA%\AshenDepths`.
-- **Seeding**: at setup, copy the live `%APPDATA%\AshenDepths\meta.json` into the sandbox (if it
+  the default `%APPDATA%\AshAndEmber`.
+- **Seeding**: at setup, copy the live `%APPDATA%\AshAndEmber\meta.json` into the sandbox (if it
   exists) so you playtest against the player's real meta progress. If absent, the sandbox simply
   starts fresh. **Never write to the live save directory** — reading it once to seed is the only
   permitted access.
@@ -68,25 +68,28 @@ the player's saves are untouched, and two agents can descend simultaneously with
    $wd = "C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\$ID"
    New-Item -ItemType Directory -Force -Path "$wd\saves" | Out-Null
    ```
-2. **Seed the sandbox** from the live meta (read-only copy):
+2. **Seed the sandbox** from the live meta (read-only copy). Current folder is
+   `%APPDATA%\AshAndEmber`; if the pre-rename `%APPDATA%\AshenDepths` exists instead
+   (migration runs on the game's first launch), seed from that:
    ```powershell
-   if (Test-Path "$env:APPDATA\AshenDepths\meta.json") {
-       Copy-Item "$env:APPDATA\AshenDepths\meta.json" "$wd\saves\meta.json"
-   }
+   $liveMeta = if (Test-Path "$env:APPDATA\AshAndEmber\meta.json") { "$env:APPDATA\AshAndEmber\meta.json" }
+               elseif (Test-Path "$env:APPDATA\AshenDepths\meta.json") { "$env:APPDATA\AshenDepths\meta.json" }
+               else { $null }
+   if ($liveMeta) { Copy-Item $liveMeta "$wd\saves\meta.json" }
    ```
 3. **Build** from the project root:
    ```powershell
-   dotnet build AshenDepths.sln -c Release --nologo -v q
+   dotnet build AshAndEmber.sln -c Release --nologo -v q
    ```
-   Executable: `src\AshenDepths.Cli\bin\Release\net8.0\ashendepths.exe`
+   Executable: `src\AshAndEmber.Cli\bin\Release\net8.0\ashandember.exe`
    (If another agent's build holds output files and yours fails on a file lock, wait a few seconds
    and retry once.)
 4. **Write the runner script** `<workdir>\run-turn.ps1` (per-agent; sets the save env var, handles
    the resume protocol, optional output capture):
    ```powershell
    param([string]$TurnFile = "<workdir>\turn.txt", [string]$Capture)
-   $exe = "<repo>\src\AshenDepths.Cli\bin\Release\net8.0\ashendepths.exe"
-   $env:ASHEN_DEPTHS_SAVE_DIR = "<workdir>\saves"
+   $exe = "<repo>\src\AshAndEmber.Cli\bin\Release\net8.0\ashandember.exe"
+   $env:ASH_AND_EMBER_SAVE_DIR = "<workdir>\saves"
    $lines = @(Get-Content $TurnFile)
    # Resume protocol: with a run in progress the game's first stdin line answers Continue? (yes/no).
    # Auto-prepend 'yes' unless the caller already answered explicitly.
@@ -229,8 +232,8 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
 1. **Balance sweep** (must run with the sandbox env var set so it uses YOUR sandbox meta —
    which reflects the runs you actually played):
    ```powershell
-   $env:ASHEN_DEPTHS_SAVE_DIR = "<workdir>\saves"
-   dotnet run --project src/AshenDepths.Cli -- --simulate 200
+   $env:ASH_AND_EMBER_SAVE_DIR = "<workdir>\saves"
+   dotnet run --project src/AshAndEmber.Cli -- --simulate 200
    ```
    Record win rate, average depth, Ember income (append as a finding/idea if notable).
 2. **Optional regression check** if a bug looks like a code defect: `dotnet test`.

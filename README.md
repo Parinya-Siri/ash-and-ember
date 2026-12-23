@@ -1,4 +1,4 @@
-# ASHEN DEPTHS
+# ASH & EMBER
 
 A roguelite turn-based RPG that lives entirely in your terminal. Descend five floors
 of a dark fantasy dungeon, die, harvest your deeds into **Embers**, grow stronger in
@@ -15,20 +15,20 @@ Requires the .NET 8 SDK.
 
 ```powershell
 # play
-dotnet run --project src/AshenDepths.Cli
+dotnet run --project src/AshAndEmber.Cli
 
 # or build a standalone executable
 dotnet build -c Release
-.\src\AshenDepths.Cli\bin\Release\net8.0\ashendepths.exe
+.\src\AshAndEmber.Cli\bin\Release\net8.0\ashandember.exe
 
 # run the test suite (unit tests + balance simulations)
 dotnet test
 
 # simulate 300 bot runs with your current Sanctum progress (balance tuning tool)
-dotnet run --project src/AshenDepths.Cli -- --simulate 300
+dotnet run --project src/AshAndEmber.Cli -- --simulate 300
 ```
 
-Saves live in `%APPDATA%\AshenDepths\` (meta progress + one resumable run).
+Saves live in `%APPDATA%\AshAndEmber\` (meta progress + one resumable run).
 `RESET YES` in the Sanctum wipes everything.
 
 ## How to play
@@ -101,13 +101,13 @@ Each class bends a different rule — they are not stat reskins:
 ## Architecture
 
 ```
-src/AshenDepths.Core/    Pure game logic — zero Console usage, fully headless.
+src/AshAndEmber.Core/    Pure game logic — zero Console usage, fully headless.
                          Models, data tables, systems (combat, generation, loot,
                          status, progression, save), RunController (text-command
                          engine), Simulation (greedy bot + runner).
-src/AshenDepths.Cli/     Thin shell: prompt loop, subtle ANSI-free coloring,
+src/AshAndEmber.Cli/     Thin shell: prompt loop, subtle ANSI-free coloring,
                          --simulate balance mode. ~200 lines.
-tests/AshenDepths.Tests/ xUnit: combat math, generation connectivity, class
+tests/AshAndEmber.Tests/ xUnit: combat math, generation connectivity, class
                          mechanics, loot, saves, progression, full-run flow
                          through AppController, and balance simulations
                          (fresh-meta win rate, endgame win rate, the 30-run arc).
