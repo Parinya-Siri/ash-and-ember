@@ -1,0 +1,11 @@
+# F-05 evidence: --simulate 200 re-capture (same command as review-phase sweep; first-run numbers quoted in REPORT.md: 0 wins, avg 3.54, F3 113/F4 65/F5 22, 24.5 embers/run)
+Simulating with your current Sanctum progress...
+(Embers: 57, class: Ironclad, upgrades: vigor 2, might 1, ward 1, fortune 1)
+=== BALANCE SIMULATION ===
+Runs: 200   Wins: 0   Win rate: 0.0 %
+Avg floor reached: 3.54   Avg embers/run: 24.5
+Floor distribution:
+  Floor 3:   113  #################################
+  Floor 4:    65  ###################
+  Floor 5:    22  ######
+
