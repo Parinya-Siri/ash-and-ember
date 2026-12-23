@@ -22,6 +22,10 @@ public sealed class RoomContent
     public List<Item> MerchantStock { get; set; } = new();
     public List<string> Lore { get; set; } = new();
     public bool Consumed { get; set; }
+    /// <summary>Idol of the Pit: the specific cursed offering revealed before the
+    /// player decides. Persisted so take-vs-smash stays the same item across
+    /// re-looks and resumes (what you see is what you get).</summary>
+    public Item? ShrineOffer { get; set; }
 }
 
 public sealed class FloorMap

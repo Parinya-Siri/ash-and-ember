@@ -384,4 +384,81 @@ public class FixesTests : IDisposable
         var lines = run.Execute("equip soldier");
         Assert.Contains(lines, l => l.Text.Contains("Curseling"));
     }
+
+    // --- C-batch: idol reveal, curse scaling, Crimson Cascade, Draught of Dew --
+
+    [Fact]
+    public void IdolRevealsItsOfferingAndTakesWhatYouSaw()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        var room = run.State.Map.Room(run.State.CurrentRoomId);
+        room.Content.Kind = RoomContentType.Shrine;
+        room.Content.ShrineId = "idol";
+        var lines = run.Execute("talk");
+        var reveal = lines.FirstOrDefault(l => l.Text.Contains("hollow breathes"));
+        Assert.NotNull(reveal);
+        // The reveal is stable across re-looks: same item, no extra rng burn.
+        var reveal2 = run.Execute("look").FirstOrDefault(l => l.Text.Contains("hollow breathes"));
+        Assert.Equal(reveal!.Text, reveal2!.Text);
+        // Taking gives exactly the revealed item.
+        run.Execute("choice 1");
+        var cursed = run.State.Player.Inventory.FirstOrDefault(i => i.Cursed);
+        Assert.NotNull(cursed);
+        Assert.Contains(cursed!.Name, reveal!.Text);
+    }
+
+    [Fact]
+    public void GravewhisperScalesWithFloorDepth()
+    {
+        Item? atFloor1 = null, atFloor3 = null;
+        for (var seed = 1; seed <= 200 && (atFloor1 is null || atFloor3 is null); seed++)
+        {
+            // Same seed → same pick; floor only changes the stats.
+            var f1 = ItemsData.MakeCursed(new Rng(seed), 1);
+            if (f1.Name == "Gravewhisper") atFloor1 = f1;
+            var f3 = ItemsData.MakeCursed(new Rng(seed), 3);
+            if (f3.Name == "Gravewhisper") atFloor3 = f3;
+        }
+        Assert.NotNull(atFloor1);
+        Assert.NotNull(atFloor3);
+        Assert.Equal(3, atFloor1!.Mods[StatMod.Attack]); // floor 1-2: no spike
+        Assert.Equal(4, atFloor3!.Mods[StatMod.Attack]); // floor 3+: the spike returns
+        Assert.Equal(-6, atFloor1.Mods[StatMod.MaxHp]);
+    }
+
+    [Fact]
+    public void CrimsonCascadeHitsEveryEnemy()
+    {
+        var run = TestHelpers.NewRun("hexblade", seed: 42);
+        TestHelpers.WithCombat(run,
+            TestHelpers.DummyEnemy(hp: 100, atk: 0, name: "A"),
+            TestHelpers.DummyEnemy(hp: 100, atk: 0, name: "B"),
+            TestHelpers.DummyEnemy(hp: 100, atk: 0, name: "C"));
+        var enemies = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies;
+        var hpBefore = run.State.Player.Entity.Hp;
+        run.Execute("ability cascade");
+        foreach (var e in enemies)
+            Assert.True(e.Entity.Hp < 100, $"{e.Entity.Name} should have been hit");
+        // 3 HP ability cost (+ retaliation on top) — the blood was paid.
+        Assert.True(hpBefore - run.State.Player.Entity.Hp >= 3);
+        // Cooldown 2: immediate re-use is refused.
+        Assert.Contains(run.Execute("ability cascade"), l => l.Text.Contains("not ready"));
+    }
+
+    [Fact]
+    public void DraughtOfDewGrantsTickingRegen()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        run.State.Player.Inventory.Add(ItemsData.DraughtOfDew());
+        run.State.Player.Entity.Hp = 10;
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Drips"));
+        // Stun the dummy so its retaliation cannot interfere with the math.
+        var enemy = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies[0];
+        enemy.Entity.AddStatus(StatusKind.Stun, 1, 1);
+        var lines = run.Execute("use draught");
+        Assert.Contains(lines, l => l.Text.Contains("Regen"));
+        Assert.True(run.State.Player.Entity.HasStatus(StatusKind.Regen));
+        // The end-of-round tick already healed 3 (10 → 13); the stunned enemy skipped.
+        Assert.Equal(13, run.State.Player.Entity.Hp);
+    }
 }

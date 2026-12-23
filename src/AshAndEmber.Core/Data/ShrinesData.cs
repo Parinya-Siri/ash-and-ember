@@ -50,7 +50,7 @@ public static class ShrinesData
         Description = "A crooked wooden idol wearing a collar of broken chains. It wants to be taken.",
         Choices = new()
         {
-            new ShrineChoiceDef { Text = "Take the cursed idol (gain a cursed item)", ResultText = "" },
+            new ShrineChoiceDef { Text = "Accept the offering (take the revealed cursed item)", ResultText = "" },
             new ShrineChoiceDef { Text = "Smash it (+20 gold)", ResultText = "" },
             new ShrineChoiceDef { Text = "Step away", ResultText = "" },
         },

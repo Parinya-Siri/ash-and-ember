@@ -207,6 +207,16 @@ public static class ClassesData
                 StatusStacks = 2,
                 StatusDuration = 2,
             },
+            new AbilityDef
+            {
+                Id = "cascade",
+                Name = "Crimson Cascade",
+                Description = "Costs 3 HP. A wide arc of spilled blood: damage x1.1 to ALL enemies. Cooldown 2 rounds.",
+                Effect = AbilityEffectKind.DamageAll,
+                HpCost = 3,
+                Multiplier = 1.1,
+                Cooldown = 2,
+            },
         },
     };
 

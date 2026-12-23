@@ -62,7 +62,7 @@ feeling stronger than the last — and every class should feel like a different 
 | Sytheblade | 75 | 24/6/1/10% | Combo (0–5) | Killer's Rhythm: attacks build Combo. Finisher (spend all: ×(0.8+0.5/combo)), Smoke Veil (2 combo: dodge next 2 attacks). |
 | Embermage | 200 | 22/4/1/5% | Mana (max 6, +1/round) | Kindled Mana. Fire Bolt (2: ×1.6+Burn 3/2), Cinder Armor (1: 8 Block +2/floor), Siphon Life (3: ×1.25, heal dealt). |
 | Bone Shepherd | 325 | 28/5/1/5% | HP costs (Grave Tithe) | Bone Spear (4 HP: ×1.5), Summon Skeleton (6 HP: taunt ally, max 2), Drain Life (5 HP: ×1.25, heal dealt). |
-| Hexblade | 500 | 30/6/1/8% | Blood Price | All melee costs 1 HP, deals +35%. Sanguine Circle: cost half max HP, ×2.8 + Vulnerable. |
+| Hexblade | 500 | 30/6/1/8% | Blood Price | All melee costs 1 HP, deals +35%. Sanguine Circle: cost half max HP, ×2.8 + Vulnerable. Crimson Cascade: 3 HP, ×1.1 to ALL enemies (CD 2). |
 
 ## 6. Combat rules
 
@@ -92,7 +92,8 @@ feeling stronger than the last — and every class should feel like a different 
 - **Cursed items** (idol shrines, rare): big stats, real drawbacks (−max HP, −DEF).
   Cannot be unequipped, replaced, or sold until purged with a **Curseling**.
 - Consumables: Healing Potion (12), Greater Healing (26), Strength Elixir (+2 ATK
-  permanent this run), Curseling, Teleport Scroll (skip a floor; barred on floor 5).
+  permanent this run), Curseling, Teleport Scroll (skip a floor; barred on floor 5),
+  Draught of Dew (merchant: Regen ×3 for 3 rounds — heals 3 HP per end-of-round tick).
 - Alchemy upgrade boosts potion potency +25%/rank. Fortune boosts gold +5%/rank.
 
 ## 8. Shrines & events
@@ -100,7 +101,9 @@ feeling stronger than the last — and every class should feel like a different 
 - **Shrine of Old Blood:** −8 HP → +1 ATK this run; or pray (50% +5 max HP).
 - **Gilded Shrine:** −20 gold → random blessing (+1 ATK / +6 HP / +5% crit);
   or scrape coin (50% +25 gold / 50% −5 HP trap).
-- **Idol of the Pit:** take a cursed item; or smash for +20 gold.
+- **Idol of the Pit:** reveals its cursed offering (name + stats) before you decide —
+  take it, or smash for +20 gold. Gravewhisper's ATK scales with floor depth (+3 on
+  floors 1–2, +4 on 3+).
 - **Nameless Shrine:** gamble −10 gold (50% +40); or whisper a secret (+8 HP).
 - **Trapped chests:** open (50% needles 5–9 dmg / 50% loot) or leave.
 - **Lore stones:** atmosphere; 25% chance of +2 max HP.

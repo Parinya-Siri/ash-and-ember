@@ -80,7 +80,7 @@ Each class bends a different rule — they are not stat reskins:
 | **Sytheblade** | 75 | Combo builds on every hit; spend it on a scaling Finisher or Smoke Veil (dodge 2 attacks). |
 | **Embermage** | 200 | Mana regenerates each round; fire, block, and siphon spells. Weak early, strong ceiling. |
 | **Bone Shepherd** | 325 | Pays all abilities in HP (Grave Tithe); raises skeleton allies that taunt enemies. |
-| **Hexblade** | 500 | Blood Price: every attack costs 1 HP but hits +35%; Sanguine Circle trades half your HP for a huge strike. |
+| **Hexblade** | 500 | Blood Price: every attack costs 1 HP but hits +35%; Sanguine Circle trades half your HP for a huge strike; Crimson Cascade sprays blood at every enemy. |
 
 ## The loop
 

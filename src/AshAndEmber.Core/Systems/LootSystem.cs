@@ -102,6 +102,7 @@ public static class LootSystem
         {
             ItemsData.HealingPotion(),
             rng.Chance(50) ? ItemsData.GreaterHealingPotion() : ItemsData.HealingPotion(),
+            ItemsData.DraughtOfDew(),
             GenerateItem(floor + 1, rng, ItemKind.Weapon),
             GenerateItem(floor + 1, rng, ItemKind.Armor),
             ItemsData.Curseling(),

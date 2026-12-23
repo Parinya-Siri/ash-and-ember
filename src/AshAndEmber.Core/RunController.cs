@@ -595,6 +595,13 @@ public sealed class RunController
                 _log.Add(new Line("The world folds like paper.", LineKind.Flavor));
                 Descend();
                 break;
+            case ConsumableKind.RegenDraught:
+                p.Entity.AddStatus(StatusKind.Regen, item.Power, item.Power);
+                var whenBlades = State.Context == RunContext.Combat
+                    ? ""
+                    : " It will matter when blades do.";
+                _log.Add(new Line($"Dew mist fills your lungs. Regen x{item.Power} for {item.Power} round(s).{whenBlades}", LineKind.Heal));
+                break;
         }
 
         p.Inventory.Remove(item);
@@ -987,6 +994,16 @@ public sealed class RunController
                 {
                     CombatSystem.GainBlock(p.Entity, ability.BlockAmount);
                     _log.Add(new Line($"You brace behind the shield. +{ability.BlockAmount} Block.", LineKind.Info));
+                }
+                break;
+            }
+            case AbilityEffectKind.DamageAll:
+            {
+                // Crimson Cascade: one wide arc, every living enemy.
+                foreach (var foe in LiveEnemies.ToList())
+                {
+                    DealAbilityDamage(p, foe, ability, ability.Multiplier);
+                    if (State.RunOver) break; // a killing blow ended the run
                 }
                 break;
             }
@@ -1649,10 +1666,28 @@ public sealed class RunController
     {
         var shrine = ShrinesData.Get(CurrentRoom.Content.ShrineId);
         var lines = new List<Line>();
+        // The Pit idol reveals its specific offering before you decide (playtest
+        // 2026-12-23, suggestion 5): a blind gamble vs guaranteed gold meant
+        // everyone smashed — the take choice was dead content.
+        if (shrine.Id == "idol" && !CurrentRoom.Content.Consumed)
+        {
+            var offer = EnsureIdolOffer();
+            lines.Add(new Line($"The idol's hollow breathes: a {offer.Name} — [{offer.ShortSummary()}]. \"{offer.Description}\"", LineKind.Warning));
+        }
         for (var i = 0; i < shrine.Choices.Count; i++)
             lines.Add(new Line($"  [{i + 1}] {shrine.Choices[i].Text}", LineKind.Normal));
         lines.Add(new Line("Choose with: CHOICE <n>", LineKind.Info));
         return lines;
+    }
+
+    /// <summary>The idol's offering, generated once per shrine and persisted on the
+    /// room content, so what you see is what you get — across re-looks and resumes.</summary>
+    private Item EnsureIdolOffer()
+    {
+        var content = CurrentRoom.Content;
+        if (content.ShrineOffer is null)
+            content.ShrineOffer = ItemsData.MakeCursed(_rng, State.Floor);
+        return content.ShrineOffer;
     }
 
     private List<Line> ShrineCommand(string verb, string arg)
@@ -1788,13 +1823,15 @@ public sealed class RunController
             case "idol":
                 if (n == 1)
                 {
-                    var cursed = ItemsData.MakeCursed(_rng);
+                    var cursed = EnsureIdolOffer(); // exactly the offer that was revealed
                     p.Inventory.Add(cursed);
+                    CurrentRoom.Content.ShrineOffer = null;
                     _log.Add(new Line($"You take the idol. It becomes a {cursed.Name} in your hands. ({cursed.ShortSummary()})", LineKind.Warning));
                     _log.Add(new Line("It is cursed. It means business.", LineKind.Warning));
                 }
                 else
                 {
+                    CurrentRoom.Content.ShrineOffer = null;
                     State.Gold += 20;
                     _log.Add(new Line("You smash the idol. Gold coins spill from the hollow. +20 gold.", LineKind.Reward));
                 }

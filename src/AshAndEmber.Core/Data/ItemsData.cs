@@ -96,6 +96,10 @@ public static class ItemsData
         MakeConsumable(ConsumableKind.TeleportScroll, 0, "Teleport Scroll",
             "Step into the fold of space. Descend to the next floor immediately. Useless on the boss floor.", 25);
 
+    public static Item DraughtOfDew() =>
+        MakeConsumable(ConsumableKind.RegenDraught, 3, "Draught of Dew",
+            "Mist that mends. Regen x3 for 3 rounds: heals 3 HP at the end of each round.", 18);
+
     /// <summary>Starting gear per class. Equipped immediately at run start.</summary>
     public static (Item Weapon, Item Armor) StartingGear(string classId) => classId switch
     {
@@ -116,14 +120,16 @@ public static class ItemsData
             MakeArmor("Soldier's Chainshirt", 1)),
     };
 
-    /// <summary>A cursed item: strong stats, real drawback.</summary>
-    public static Item MakeCursed(Rng rng)
+    /// <summary>A cursed item: strong stats, real drawback. Deeper idols offer
+    /// sharper curses: Gravewhisper's ATK grows on floor 3+ (playtest 2026-12-23:
+    /// a flat +4 ATK was a floor-1 power spike).</summary>
+    public static Item MakeCursed(Rng rng, int floor = 1)
     {
         var pick = rng.NextInt(0, CursedNames.Length - 1);
         Item item = pick switch
         {
             0 => MakeTrinket("Gravewhisper",
-                new Dictionary<StatMod, int> { [StatMod.Attack] = 4, [StatMod.MaxHp] = -6 },
+                new Dictionary<StatMod, int> { [StatMod.Attack] = floor >= 3 ? 4 : 3, [StatMod.MaxHp] = -6 },
                 Rarity.Cursed, value: 40),
             1 => MakeWeapon("Bloodiron Edge", 3, Rarity.Cursed, value: 40).Also(it => it.Mods[StatMod.Defense] = -1),
             2 => MakeArmor("Thornmail Cuirass", 0, 0, Rarity.Cursed)

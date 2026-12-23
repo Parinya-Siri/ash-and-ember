@@ -87,6 +87,7 @@ public enum ConsumableKind
     StrengthElixir,
     Curseling,
     TeleportScroll,
+    RegenDraught,
 }
 
 public enum ResourceKind
@@ -106,6 +107,7 @@ public enum AbilityEffectKind
     Block,
     SummonSkeleton,
     Veil,
+    DamageAll, // wide arc: hits every living enemy (Crimson Cascade)
 }
 
 public enum StatusKind
