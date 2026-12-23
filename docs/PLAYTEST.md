@@ -33,6 +33,29 @@ player's live saves or another agent's files:
 With isolation in place there is no backup/restore dance: your run outcomes live in your sandbox,
 the player's saves are untouched, and two agents can descend simultaneously without interfering.
 
+### Dev/prod separation (worktrees)
+
+The repo uses two side-by-side worktrees:
+
+- **PROD** (branch `main`) — the released game. **Playtests run against prod only.**
+- **DEV** (`D:\SYM projects\ash-and-ember-dev`, branch `dev`) — the next version and all fixes.
+  Never playtest dev, never build playtest runs from the dev checkout.
+
+Rules:
+
+1. **Verify prod before playing**: `git branch --show-current` must return `main`. If it returns
+   `dev` (or anything else), stop and ask — don't playtest unmerged code.
+2. **Record the tested version**: `git rev-parse --short HEAD` goes in the FINDINGS.md header and
+   the REPORT.md setup line, so every finding is tied to an exact build.
+3. **Findings → dev**: fixes for playtest findings are implemented in the dev worktree
+   (referencing finding IDs), tested (`dotnet test`), then **promoted**: merge `dev → main` and
+   tag the release (e.g. `v0.2`). The next playtest round runs against the new prod.
+4. **Dev-build saves are isolated**: any dev build/run sets
+   `ASH_AND_EMBER_SAVE_DIR=%APPDATA%\AshAndEmber-Dev` (the dev worktree's `AshAndEmber-dev.cmd`
+   does this). Dev experiments must never touch prod saves or playtest sandboxes.
+5. **Folder renames**: if the prod folder is renamed after worktrees exist, run
+   `git worktree repair` from both checkouts (git stores absolute paths in worktree metadata).
+
 ## 1. Ground rules (non-negotiable)
 
 1. **You are the player.** Every in-game decision is made by you, after reading the game's actual output.
@@ -77,8 +100,10 @@ the player's saves are untouched, and two agents can descend simultaneously with
                else { $null }
    if ($liveMeta) { Copy-Item $liveMeta "$wd\saves\meta.json" }
    ```
-3. **Build** from the project root:
+3. **Verify you're on prod, then build** (§0 dev/prod rules):
    ```powershell
+   git branch --show-current        # must print: main
+   git rev-parse --short HEAD       # record this hash in FINDINGS.md + REPORT.md
    dotnet build AshAndEmber.sln -c Release --nologo -v q
    ```
    Executable: `src\AshAndEmber.Cli\bin\Release\net8.0\ashandember.exe`
@@ -244,7 +269,15 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
    (ideally) evidence. Triage the findings table (confirm/retract anything that dissolved on
    reflection — mark it, don't delete it).
 4. **Flip REPORT.md status to FINAL**, fill in the format below.
-5. **Summarize in chat**: headline bugs by severity, top 3 suggestions, run outcome, folder path.
+5. **Commit the playtest folder to `main`** — docs-only commit; reports are prod records tied to
+   the tested commit hash (code fixes still go through `dev`, never straight to main):
+   ```powershell
+   git add docs/playtest/<folder>
+   git commit -m "playtest: <one-line outcome> (prod <hash>)"
+   ```
+   Fresh dev work syncs from prod first (`git merge main` while on dev) so whoever implements
+   fixes can read the latest reports and findings.
+6. **Summarize in chat**: headline bugs by severity, top 3 suggestions, run outcome, folder path.
 
 ## 7. QA checklist (observe throughout play — record hits in FINDINGS.md immediately)
 
@@ -270,8 +303,8 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
 ```markdown
 # Playtest Report — <date> (agent <ID>)
 **Status**: FINAL
-**Setup**: class, upgrades bought, arguments used, game build (commit/date), sandbox path,
-seeded-from meta snapshot, playtest folder path.
+**Setup**: class, upgrades bought, arguments used, prod commit under test
+(`git rev-parse --short HEAD`), sandbox path, seeded-from meta snapshot, playtest folder path.
 
 ## Summary
 3–5 bullets: how the run went, headline findings.
