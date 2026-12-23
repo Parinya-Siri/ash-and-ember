@@ -29,6 +29,11 @@ public sealed class EnemyDef
     public StatusKind? OpenerStatus { get; set; }
     public int OpenerStacks { get; set; } = 1;
     public int OpenerDuration { get; set; } = 2;
+
+    /// <summary>Summoner AI: id of the minion this enemy calls in (empty = never).</summary>
+    public string SummonId { get; set; } = "";
+    /// <summary>Summoner AI: how many minions it may call over the whole fight.</summary>
+    public int SummonMax { get; set; } = 2;
 }
 
 public sealed class EnemyInstance
@@ -41,6 +46,8 @@ public sealed class EnemyInstance
     public Entity Entity { get; set; } = new();
     public int AiCounter { get; set; }
     public bool UsedHeal { get; set; }
+    /// <summary>How many minions a Summoner has already called in (capped by its SummonMax).</summary>
+    public int SummonsUsed { get; set; }
     public double DamageMultiplier { get; set; } = 1.0;
     public bool IsElite { get; set; }
 

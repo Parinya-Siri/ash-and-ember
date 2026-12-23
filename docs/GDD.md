@@ -78,8 +78,10 @@ feeling stronger than the last — and every class should feel like a different 
   room; if there is none, you stay and gasp.
 - Enemies: AI templates — Aggressive, Defensive (block/attack rotation), Caster
   (opener debuff, self-heal below 40%), Skirmisher (evasion + every third turn it
-  slips into the shadows: Veil dodges your next attack), Boss (phases).
-  On-hit status effects with per-enemy chance. Enemy statuses are visible in combat.
+  slips into the shadows: Veil dodges your next attack), Summoner (Bone Cantor:
+  every third turn it calls in a Rat — max 2 per fight, 4-enemy hard cap),
+  Boss (phases). On-hit status effects with per-enemy chance. Enemy statuses are
+  visible in combat.
 - Targeting: `attack 2` (index) or `attack ghoul` (name substring; ambiguity asks).
   Abilities take an optional target too: `ability firebolt 2` / `ability finisher ghoul`.
   `again` repeats the last attack. All costs are validated before any resource is

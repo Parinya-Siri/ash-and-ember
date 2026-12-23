@@ -111,6 +111,14 @@ public static class EnemiesData
             MinFloor = 3, MaxFloor = 5, Ai = AiTemplate.Skirmisher, EvasionChance = 20,
             OnHitStatus = StatusKind.Poison, OnHitChance = 50, OnHitStacks = 2, OnHitDuration = 2,
         },
+        new EnemyDef
+        {
+            Id = "bonecantor", Name = "Bone Cantor",
+            Description = "A hooded figure that sings to the bones beneath the floor. Sometimes, the bones answer.",
+            BaseHp = 16, BaseAttack = 4, BaseDefense = 1, CritChance = 0,
+            MinFloor = 3, MaxFloor = 4, Ai = AiTemplate.Summoner,
+            SummonId = "rotrad", SummonMax = 2,
+        },
 
         // ---- Floor 4-5 apex horrors ----
         new EnemyDef

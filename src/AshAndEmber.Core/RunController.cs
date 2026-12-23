@@ -1366,6 +1366,21 @@ public sealed class RunController
                 else EnemyStrike(ei, target, def.AttackMultiplier);
                 break;
 
+            case AiTemplate.Summoner:
+                // The cantor sings the dead awake: every third turn it calls in
+                // a minion (up to SummonMax per fight), and only while the
+                // fight has room — four living enemies is the hard cap.
+                if (!string.IsNullOrEmpty(def.SummonId) && ei.AiCounter % 3 == 2
+                    && ei.SummonsUsed < def.SummonMax && LiveEnemies.Count < 4)
+                {
+                    ei.SummonsUsed++;
+                    var minion = EnemyInstance.Create(EnemiesData.Get(def.SummonId), State.Floor, State.NgPlus);
+                    CurrentRoom.Content.Enemies.Add(minion);
+                    _log.Add(new Line($"The {e.Name} sings — a {minion.Entity.Name} crawls out of the dark to answer!", LineKind.Warning));
+                }
+                else EnemyStrike(ei, target, def.AttackMultiplier);
+                break;
+
             default: // Aggressive
                 EnemyStrike(ei, target, def.AttackMultiplier);
                 break;

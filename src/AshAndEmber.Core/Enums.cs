@@ -44,6 +44,7 @@ public enum AiTemplate
     Defensive,
     Caster,
     Skirmisher,
+    Summoner,
     Boss,
 }
 

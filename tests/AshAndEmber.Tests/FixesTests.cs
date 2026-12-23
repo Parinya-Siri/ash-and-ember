@@ -503,4 +503,54 @@ public class FixesTests : IDisposable
         e.AddStatus(StatusKind.Veil, 2, 99);
         Assert.Equal("Veil x2", e.StatusSummary());
     }
+
+    [Fact]
+    public void BoneCantorSingsARatInOnTheThirdTurn()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        // templateId "bonecantor" resolves to the real Summoner def (stats overridden below).
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Cantor", templateId: "bonecantor"));
+        run.Execute("attack cantor"); // counter 0: strike
+        run.Execute("attack cantor"); // counter 1: strike
+        var lines = run.Execute("attack cantor"); // counter 2: sing
+        Assert.Contains(lines, l => l.Text.Contains("sings") && l.Text.Contains("Rot Rat"));
+        var enemies = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies;
+        Assert.Equal(2, enemies.Count);
+        Assert.Contains(enemies, e => e.DefId == "rotrad");
+    }
+
+    [Fact]
+    public void BoneCantorStopsAfterSummonMax()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 300, atk: 0, name: "Cantor", templateId: "bonecantor"));
+        // Summons land at counters 2 and 5 — six rounds, two rats, no more.
+        for (var i = 0; i < 6; i++) run.Execute("attack cantor");
+        var enemies = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies;
+        Assert.Equal(2, enemies.Count(e => e.DefId == "rotrad"));
+        var cantor = enemies.First(e => e.DefId == "bonecantor");
+        Assert.Equal(2, cantor.SummonsUsed);
+        // Wind the counter to the next summon beat: the attempt must be refused.
+        cantor.AiCounter = 2;
+        var lines = run.Execute("attack cantor");
+        Assert.DoesNotContain(lines, l => l.Text.Contains("sings"));
+        Assert.Equal(2, run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies.Count(e => e.DefId == "rotrad"));
+    }
+
+    [Fact]
+    public void BoneCantorWillNotOvercrowdTheFight()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(
+            run,
+            TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Cantor", templateId: "bonecantor"),
+            TestHelpers.DummyEnemy(hp: 50, atk: 0, name: "One"),
+            TestHelpers.DummyEnemy(hp: 50, atk: 0, name: "Two"),
+            TestHelpers.DummyEnemy(hp: 50, atk: 0, name: "Three"));
+        run.Execute("attack cantor"); // counter 0: strike
+        run.Execute("attack cantor"); // counter 1: strike
+        var lines = run.Execute("attack cantor"); // counter 2 would sing — but 4 enemies already
+        Assert.DoesNotContain(lines, l => l.Text.Contains("sings"));
+        Assert.Equal(4, run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies.Count);
+    }
 }
