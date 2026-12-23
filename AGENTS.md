@@ -15,6 +15,10 @@ Terminal roguelite RPG (.NET 8). This checkout is the **dev worktree**.
 - Playtest reports live in `docs/playtest/` on this branch — the playtest agent commits them to
   prod and auto-syncs dev (guide: `docs/PLAYTEST.md` §6). Read them before fixing bugs; fixes
   reference finding IDs (e.g. "B1", "F-03").
+- `docs/BACKLOG.md` is the consolidated finding index — the single place to check what work is
+  open. Playtest agents add their row in the same turn they record a finding (guide §1 rule 6);
+  fixing agents move rows to Fixed (with the commit hash) and leave resolution notes in the
+  source FINDINGS.md. The backlog is empty when its Open table has no actionable rows.
 - Never playtest or build playtest runs from this checkout. Dev builds/runs must set
   `ASH_AND_EMBER_SAVE_DIR=%APPDATA%\AshAndEmber-Dev` (use `AshAndEmber-dev.cmd`) so dev
   experiments never touch prod saves or playtest sandboxes.

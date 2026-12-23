@@ -106,6 +106,10 @@ Rules:
      balance smell, clever design moment), append a full entry *in the same turn* — before your
      next command. Don't batch findings up; a finding not yet written down is a finding that can
      be lost (clobbered file, crashed session, compacted context).
+   - **docs/BACKLOG.md** (the consolidated backlog index): in the same turn as the FINDINGS.md
+     entry, append its row to the Open table — source folder, ID, severity, one-liner,
+     decision-needed flag. Mark the row `(in-flight)` until your folder is committed. "Is the
+     backlog empty?" is answered from that table, so it must never lag your FINDINGS.md.
    - **RUNLOG.md**: after each turn, append one terse line: what you decided, why, and what
      happened (damage taken, rooms cleared, resources spent). With the fast-path runner this is
      *pipelined*: turn N's line rides on turn N+1's call (`-RunLogLine`). That is acceptable
