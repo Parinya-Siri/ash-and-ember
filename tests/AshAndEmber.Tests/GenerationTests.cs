@@ -208,4 +208,45 @@ public class GenerationTests
                 Assert.NotEmpty(room.Exits);
         }
     }
+
+    // --- 777111 F-03: lore pool depth and per-floor variety -------------------
+
+    [Fact]
+    public void LoreQuotesNeverRepeatWithinAFloor()
+    {
+        for (var floor = 1; floor <= 4; floor++)
+        {
+            for (var seed = 1; seed <= 30; seed++)
+            {
+                var map = GenerationSystem.Generate(floor, new Rng(seed));
+                var quotes = map.Rooms.Values
+                    .Where(r => r.Content.Kind == RoomContentType.Lore)
+                    .Select(r => r.Content.Lore)
+                    .Where(l => l.Count > 0)
+                    .Select(l => l[0])
+                    .ToList();
+                Assert.Equal(quotes.Count, quotes.Distinct().Count());
+            }
+        }
+    }
+
+    [Fact]
+    public void LorePoolIsDeepEnoughToAvoidRepeats()
+    {
+        // Across seeds, each floor band must surface at least 4 distinct quotes;
+        // the old 2-quote pool duplicated in adjacent rooms by construction.
+        foreach (var floor in new[] { 1, 2, 3, 4 })
+        {
+            var seen = new HashSet<string>();
+            for (var seed = 1; seed <= 100; seed++)
+            {
+                var map = GenerationSystem.Generate(floor, new Rng(seed));
+                foreach (var lore in map.Rooms.Values
+                             .Where(r => r.Content.Kind == RoomContentType.Lore)
+                             .Select(r => r.Content.Lore))
+                    if (lore.Count > 0) seen.Add(lore[0]);
+            }
+            Assert.True(seen.Count >= 4, $"floor {floor}: only {seen.Count} distinct quotes across 100 seeds");
+        }
+    }
 }

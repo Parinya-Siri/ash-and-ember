@@ -144,14 +144,17 @@ public static class GenerationSystem
             map.Rooms[id].Content.ShrineId = rng.Pick(ShrinesData.All).Id;
         }
 
-        // Lore stones.
+        // Lore stones. Quotes are drawn from the floor band without repeating
+        // within one floor (777111 F-03: the old 2-quote pool duplicated in
+        // adjacent rooms).
         var loreCount = rng.NextInt(1, 2);
+        var usedLore = new HashSet<string>();
         for (var i = 0; i < loreCount; i++)
         {
             var id = Take();
             if (id.Length == 0) break;
             map.Rooms[id].Content.Kind = RoomContentType.Lore;
-            map.Rooms[id].Content.Lore = GenerateLore(floor, rng);
+            map.Rooms[id].Content.Lore = GenerateLore(floor, rng, usedLore);
         }
 
         // Trapped chests (none under the Quiet Deep — safety, no upside).
@@ -311,7 +314,11 @@ public static class GenerationSystem
         return map;
     }
 
-    private static List<string> GenerateLore(int floor, Rng rng)
+    /// <summary>One lore quote for a lore room, drawn from the floor's band.
+    /// <paramref name="used"/> tracks quotes already drawn on this floor so a
+    /// floor never repeats a line (777111 F-03); when the band is exhausted the
+    /// full pool is allowed again.</summary>
+    private static List<string> GenerateLore(int floor, Rng rng, HashSet<string> used)
     {
         var lines = floor switch
         {
@@ -319,24 +326,39 @@ public static class GenerationSystem
             {
                 "\"The King was merciful once. He burned the surface world to keep it warm, they said. Then the warm stopped being enough.\"",
                 "\"Day one underground. Rations for six. I count five shadows but only four of us.\"",
+                "\"They say the first miners kept singing to keep the dark polite. Nobody sings anymore. The dark learned it never worked.\"",
+                "\"My sister swears the ember speaks in her mother's voice. I say it is hungry, and wearing a familiar mouth.\"",
+                "\"Rule one of the descent: never trust a light that casts no shadow. Rule two: there is no rule two.\"",
             },
             2 => new[]
             {
                 "\"The cult does not worship the ember. They worship what the ember left behind: the hunger.\"",
                 "\"We sealed the lower gates with bone and silence. The silence is losing.\"",
+                "\"The map-makers guild charged triple for floors below the third. Cheaper than the funerals, they said. No one laughed.\"",
+                "\"I heard the cult chanting at dawn once. There is no dawn here. It was the ventilation, probably. Probably.\"",
+                "\"Someone has been counting our footsteps behind us. The count matches ours exactly — except when it doesn't.\"",
             },
             3 => new[]
             {
                 "\"It walks the halls at midday-never, there is no midday here-and its footsteps are yours.\"",
                 "\"Three candles lit for the King. He blew them out with a breath I felt in my teeth.\"",
+                "\"The archive burned itself to stay warm, the keeper told us. She was the only one not looking for the matches.\"",
+                "\"We buried the expedition's gold behind the third stair. The stair is gone. The gold, I suspect, is not.\"",
+                "\"Do not polish the mirrors in the deep halls. What they reflect arrives a moment late, and it is always closer.\"",
             },
             _ => new[]
             {
                 "\"The last map-maker said the dungeon had no bottom. He was right. He kept mapping anyway.\"",
                 "\"If you read this, you are already deep enough that going back is a story, not a plan.\"",
+                "\"The King was a man once. They kept his throne room cold enough to prove it. Nothing here is cold anymore.\"",
+                "\"We took a vote on whether to descend or turn back. The dungeon carried the motion. Unanimous.\"",
+                "\"If you are reading this by torchlight, pack spare oil. If you are reading this by ember-light, run.\"",
             },
         };
-        return new List<string> { rng.Pick(lines.ToList()) };
+        var fresh = lines.Where(l => !used.Contains(l)).ToList();
+        var line = rng.Pick(fresh.Count > 0 ? fresh : lines.ToList());
+        used.Add(line);
+        return new List<string> { line };
     }
 
     private static Dictionary<string, int> BfsDistances(FloorMap map, string fromId)
