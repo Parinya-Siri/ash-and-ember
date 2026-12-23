@@ -34,8 +34,11 @@ public static class SaveSystem
     /// <summary>
     /// One-time, best-effort migration: copies meta.json/run.json from the legacy
     /// folder (%APPDATA%\AshenDepths) into the current one (%APPDATA%\AshAndEmber).
-    /// Never overwrites: if the current folder already exists, this is a no-op.
-    /// The legacy folder is left intact. Called by the CLI at startup.
+    /// Per file, never overwrites: the target folder may already exist (the renamed
+    /// game can create it before migration ever runs), and a missing run.json next
+    /// to an existing meta.json must still be restored — that was the rename bug
+    /// (playtest 2026-12-23, B3). The legacy folder is left intact. Called by the
+    /// CLI at startup.
     /// </summary>
     public static void MigrateLegacySaves(string? legacyDir = null, string? targetDir = null)
     {
@@ -44,13 +47,15 @@ public static class SaveSystem
             var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             legacyDir ??= Path.Combine(appData, LegacyFolderName);
             targetDir ??= Path.Combine(appData, "AshAndEmber");
-            if (Directory.Exists(targetDir) || !Directory.Exists(legacyDir)) return;
+            if (!Directory.Exists(legacyDir)) return;
 
-            Directory.CreateDirectory(targetDir);
             foreach (var name in new[] { "meta.json", "run.json" })
             {
                 var src = Path.Combine(legacyDir, name);
-                if (File.Exists(src)) File.Copy(src, Path.Combine(targetDir, name));
+                var dst = Path.Combine(targetDir, name);
+                if (!File.Exists(src) || File.Exists(dst)) continue; // never overwrite
+                Directory.CreateDirectory(targetDir);
+                File.Copy(src, dst);
             }
         }
         catch (IOException)

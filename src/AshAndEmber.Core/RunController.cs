@@ -387,10 +387,10 @@ public sealed class RunController
             _log.Add(new Line("Not while you're fighting!", LineKind.Warning));
             return _log;
         }
-        var item = FindInventoryItem(arg);
+        var (item, ambiguous) = FindInventoryItem(arg);
         if (item is null)
         {
-            _log.Add(new Line("You're not carrying that.", LineKind.Warning));
+            if (!ambiguous) _log.Add(new Line("You're not carrying that.", LineKind.Warning));
             return _log;
         }
         State.Player.Inventory.Remove(item);
@@ -495,12 +495,46 @@ public sealed class RunController
     // Items
     // ------------------------------------------------------------------
 
-    private Item? FindInventoryItem(string arg)
+    /// <summary>
+    /// Resolves an inventory argument to one item: numeric index first, then
+    /// exact name (case-insensitive), then unique substring. B2 (playtest
+    /// 2026-12-23): exact name beats a looser substring hit; same-named rolls
+    /// prefer the better stats; several different names matching warns
+    /// "Which one?" (like enemy targeting) and reports Ambiguous so callers
+    /// skip their own not-carrying warning.
+    /// </summary>
+    private (Item? Item, bool Ambiguous) FindInventoryItem(string arg)
     {
-        if (string.IsNullOrWhiteSpace(arg)) return null;
+        if (string.IsNullOrWhiteSpace(arg)) return (null, false);
         if (int.TryParse(arg, out var index) && index >= 1 && index <= State.Player.Inventory.Count)
-            return State.Player.Inventory[index - 1];
-        return State.Player.Inventory.FirstOrDefault(i => i.Name.ToLowerInvariant().Contains(arg));
+            return (State.Player.Inventory[index - 1], false);
+
+        var exact = State.Player.Inventory
+            .Where(i => i.Name.Equals(arg, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (exact.Count > 0) return (BestOf(exact), false);
+
+        var matches = State.Player.Inventory
+            .Where(i => i.Name.Contains(arg, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (matches.Count == 1) return (matches[0], false);
+        if (matches.Count > 1)
+        {
+            var names = matches.Select(m => m.Name).Distinct().ToList();
+            if (names.Count == 1) return (BestOf(matches), false); // same item, better roll wins
+            _log.Add(new Line($"Which one? ({string.Join(" / ", names)})", LineKind.Warning));
+            return (null, true);
+        }
+        return (null, false);
+    }
+
+    /// <summary>Breaks ties between same-named items: higher total mods wins
+    /// (an affix counts a little). Only used when the names are identical, so
+    /// the items are always the same kind and the comparison is meaningful.</summary>
+    private static Item BestOf(List<Item> items)
+    {
+        static int Score(Item i) => i.Mods.Values.Sum() + (i.Affix != AffixKind.None ? 2 : 0);
+        return items.OrderByDescending(Score).First();
     }
 
     private List<Line> UseConsumable(string arg)
@@ -510,8 +544,13 @@ public sealed class RunController
             // Allowed in combat: using an item consumes the turn.
         }
 
-        var item = FindInventoryItem(arg);
-        if (item is null || item.Kind != ItemKind.Consumable || item.Consumable is null)
+        var (item, ambiguous) = FindInventoryItem(arg);
+        if (item is null)
+        {
+            if (!ambiguous) _log.Add(new Line("You can't use that.", LineKind.Warning));
+            return _log;
+        }
+        if (item.Kind != ItemKind.Consumable || item.Consumable is null)
         {
             _log.Add(new Line("You can't use that.", LineKind.Warning));
             return _log;
@@ -566,8 +605,13 @@ public sealed class RunController
 
     private List<Line> Equip(string arg)
     {
-        var item = FindInventoryItem(arg);
-        if (item is null || item.Kind == ItemKind.Consumable)
+        var (item, ambiguous) = FindInventoryItem(arg);
+        if (item is null)
+        {
+            if (!ambiguous) _log.Add(new Line("You can't equip that.", LineKind.Warning));
+            return _log;
+        }
+        if (item.Kind == ItemKind.Consumable)
         {
             _log.Add(new Line("You can't equip that.", LineKind.Warning));
             return _log;
@@ -903,12 +947,15 @@ public sealed class RunController
             {
                 var mult = ability.Multiplier;
                 var result = DealAbilityDamage(p, target!, ability, mult);
-                if (result is not null && target!.Entity.Alive && ability.ApplyStatus is not null)
+                // B1 (playtest 2026-12-23): an evaded/veiled hit lands nothing —
+                // no status, no block. Only a connecting hit afflicts and pays out.
+                var landed = result is { Evaded: false, Veiled: false };
+                if (landed && target!.Entity.Alive && ability.ApplyStatus is not null)
                 {
                     target.Entity.AddStatus(ability.ApplyStatus.Value, ability.StatusStacks, ability.StatusDuration);
                     _log.Add(new Line($"The {target.Entity.Name} is afflicted. ({ability.ApplyStatus} x{ability.StatusStacks}, {ability.StatusDuration} turn(s))", LineKind.Info));
                 }
-                if (ability.BlockAmount > 0)
+                if (landed && ability.BlockAmount > 0)
                 {
                     CombatSystem.GainBlock(p.Entity, ability.BlockAmount);
                     _log.Add(new Line($"You brace behind the shield. +{ability.BlockAmount} Block.", LineKind.Info));
@@ -1514,10 +1561,10 @@ public sealed class RunController
             }
             case "sell":
             {
-                var item = FindInventoryItem(arg);
+                var (item, ambiguous) = FindInventoryItem(arg);
                 if (item is null)
                 {
-                    _log.Add(new Line("Sell what? You're not carrying that.", LineKind.Warning));
+                    if (!ambiguous) _log.Add(new Line("Sell what? You're not carrying that.", LineKind.Warning));
                     return _log;
                 }
                 if (item.Cursed)
@@ -1966,14 +2013,14 @@ public sealed class RunController
         }
 
         // Inventory items.
-        var item = FindInventoryItem(arg);
+        var (item, ambiguous) = FindInventoryItem(arg);
         if (item is not null)
         {
             _log.Add(new Line($"{item.Name} ({item.Rarity}): {item.Description} [{item.ShortSummary()}]", LineKind.Info));
             return _log;
         }
-
-        _log.Add(new Line($"You see no '{arg}' to examine.", LineKind.Warning));
+        if (!ambiguous)
+            _log.Add(new Line($"You see no '{arg}' to examine.", LineKind.Warning));
         return _log;
     }
 

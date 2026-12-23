@@ -4,7 +4,9 @@ using Xunit;
 namespace AshAndEmber.Tests;
 
 /// <summary>Regression tests for the gameplay/UX fixes: summon gate, rest-once,
-/// flee cost, ability targeting, Shield Bash, fuzzy upgrades, NG+, RESET, RNG resume.</summary>
+/// flee cost, ability targeting, Shield Bash, fuzzy upgrades, NG+, RESET, RNG
+/// resume, plus playtest 2026-12-23 findings B1 (evade gate), B2 (equip by
+/// name) and B4 (status-tick grammar).</summary>
 public class FixesTests : IDisposable
 {
     private readonly string _tempDir;
@@ -218,5 +220,64 @@ public class FixesTests : IDisposable
     public void SythebladeIsCheapEnoughForEarlyRuns()
     {
         Assert.Equal(75, ClassesData.Get("sytheblade").UnlockCost);
+    }
+
+    // --- Playtest 2026-12-23 regressions (B1, B2, B4) ---------------------
+
+    [Fact]
+    public void EvadedAbilityAppliesNoStatusNorBlock_B1()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        var evasive = TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Shadower");
+        evasive.EvasionChance = 100; // every hit is dodged — deterministic
+        TestHelpers.WithCombat(run, evasive);
+        var lines = run.Execute("ability shieldbash");
+        var enemy = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies[0];
+        Assert.Contains(lines, l => l.Text.Contains("misses"));
+        Assert.DoesNotContain(lines, l => l.Text.Contains("afflicted"));
+        Assert.DoesNotContain(lines, l => l.Text.Contains("Block"));
+        Assert.False(enemy.Entity.HasStatus(StatusKind.Stun));
+        Assert.Equal(0, run.State.Player.Entity.Block);
+    }
+
+    [Fact]
+    public void EquipByNamePrefersExactNameAndBetterRoll_B2()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        // The playtest case: two same-named swords, the weaker one listed first.
+        var weak = new Item { Name = "Rusted Shortsword", Kind = ItemKind.Weapon, Value = 10, Mods = { [StatMod.Attack] = 1 } };
+        var strong = new Item { Name = "Rusted Shortsword", Kind = ItemKind.Weapon, Value = 55, Mods = { [StatMod.Attack] = 5, [StatMod.CritChance] = 6 } };
+        run.State.Player.Inventory.Add(weak);
+        run.State.Player.Inventory.Add(strong);
+        run.Execute("equip rusted shortsword");
+        Assert.Same(strong, run.State.Player.Weapon);
+    }
+
+    [Fact]
+    public void EquipByNameAmbiguityWarnsAndEquipsNothing_B2()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        var weaponBefore = run.State.Player.Weapon;
+        run.State.Player.Inventory.Add(new Item { Name = "Rusted Shortsword", Kind = ItemKind.Weapon, Mods = { [StatMod.Attack] = 1 } });
+        run.State.Player.Inventory.Add(new Item { Name = "Gilded Longsword", Kind = ItemKind.Weapon, Mods = { [StatMod.Attack] = 3 } });
+        var lines = run.Execute("equip sword"); // matches both names
+        Assert.Contains(lines, l => l.Text.Contains("Which one?"));
+        Assert.Same(weaponBefore, run.State.Player.Weapon);
+    }
+
+    [Fact]
+    public void StatusTickGrammarUsesYouForThePlayer_B4()
+    {
+        var player = new Entity { Name = "You", IsPlayer = true, Hp = 10, MaxHp = 10 };
+        player.AddStatus(StatusKind.Poison, 1, 1);
+        Assert.Contains(StatusSystem.TickEntity(player), l => l.Text == "You suffer 1 poison damage.");
+
+        var hurt = new Entity { Name = "You", IsPlayer = true, Hp = 4, MaxHp = 10 };
+        hurt.AddStatus(StatusKind.Regen, 1, 1);
+        Assert.Contains(StatusSystem.TickEntity(hurt), l => l.Text == "You regenerate 3 HP.");
+
+        var foe = new Entity { Name = "Dire Hound", Hp = 10, MaxHp = 10 };
+        foe.AddStatus(StatusKind.Burn, 1, 1);
+        Assert.Contains(StatusSystem.TickEntity(foe), l => l.Text == "Dire Hound suffers 1 burn damage.");
     }
 }

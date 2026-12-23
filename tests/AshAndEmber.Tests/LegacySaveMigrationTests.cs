@@ -71,4 +71,26 @@ public class LegacySaveMigrationTests : IDisposable
 
         Assert.False(Directory.Exists(target));
     }
+
+    [Fact]
+    public void CopiesMissingRunJsonWhenTargetFolderAlreadyExists_B3()
+    {
+        // B3 (playtest 2026-12-23): the renamed game could create the target
+        // folder before migration ever ran, and the old "target exists →
+        // no-op" guard then stranded an in-progress run. A missing file must
+        // still be restored; files already present are never overwritten.
+        var legacy = Path.Combine(_root, "legacy-partial");
+        var target = Path.Combine(_root, "target-partial");
+        Directory.CreateDirectory(legacy);
+        Directory.CreateDirectory(target);
+        File.WriteAllText(Path.Combine(legacy, "meta.json"), "{\"Embers\": 7}");
+        File.WriteAllText(Path.Combine(legacy, "run.json"), "{\"Seed\": 1005}");
+        File.WriteAllText(Path.Combine(target, "meta.json"), "{\"Embers\": 999}");
+
+        SaveSystem.MigrateLegacySaves(legacy, target);
+
+        Assert.Contains("999", File.ReadAllText(Path.Combine(target, "meta.json"))); // kept
+        Assert.True(File.Exists(Path.Combine(target, "run.json"))); // restored
+        Assert.Contains("1005", File.ReadAllText(Path.Combine(target, "run.json")));
+    }
 }
