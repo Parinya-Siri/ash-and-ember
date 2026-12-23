@@ -709,8 +709,13 @@ public sealed class RunController
         for (var i = 0; i < enemies.Count; i++)
         {
             var enemy = enemies[i];
+            // Enemy statuses are shown too: a Veil on an enemy means your next
+            // strike will pass through it, and that must be visible to plan around.
+            var statuses = enemy.Entity.StatusSummary();
             lines.Add(new Line($"  [{i + 1}] {enemy.Entity.Name} — {enemy.Entity.Hp}/{enemy.Entity.MaxHp} HP" +
-                (enemy.IsElite ? " [ELITE]" : "") + $". {enemy.Def.Description}", LineKind.Combat));
+                (enemy.IsElite ? " [ELITE]" : "") +
+                (statuses != "none" ? $" [{statuses}]" : "") +
+                $". {enemy.Def.Description}", LineKind.Combat));
         }
         foreach (var ally in State.Allies.Where(a => a.Alive))
             lines.Add(new Line($"  [ally] {ally.Name} — {ally.Hp}/{ally.MaxHp} HP", LineKind.Normal));
@@ -1349,7 +1354,19 @@ public sealed class RunController
                 BossAct(ei, target);
                 break;
 
-            default: // Aggressive, Skirmisher
+            case AiTemplate.Skirmisher:
+                // Hit-and-run: every third turn the skirmisher slips into the
+                // shadows instead of striking (Veil = it dodges your next
+                // attack). The rhythm is visible in the log and its status.
+                if (ei.AiCounter % 3 == 2 && !e.HasStatus(StatusKind.Veil))
+                {
+                    e.AddStatus(StatusKind.Veil, 1, 99);
+                    _log.Add(new Line($"The {e.Name} slips into the shadows. (Veil — your next strike will pass through.)", LineKind.Info));
+                }
+                else EnemyStrike(ei, target, def.AttackMultiplier);
+                break;
+
+            default: // Aggressive
                 EnemyStrike(ei, target, def.AttackMultiplier);
                 break;
         }

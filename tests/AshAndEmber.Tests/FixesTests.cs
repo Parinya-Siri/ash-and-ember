@@ -6,8 +6,9 @@ namespace AshAndEmber.Tests;
 /// <summary>Regression tests for the gameplay/UX fixes: summon gate, rest-once,
 /// flee cost, ability targeting, Shield Bash, fuzzy upgrades, NG+, RESET, RNG
 /// resume, plus playtest 2026-12-23 findings B1 (evade gate), B2 (equip by
-/// name), B4 (status-tick grammar) and the UX polish items (again command,
-/// stairs-guard hint, death accounting, cursed-equip message).</summary>
+/// name), B4 (status-tick grammar), the UX polish items (again command,
+/// stairs-guard hint, death accounting, cursed-equip message) and the D-wave
+/// features (skirmisher rhythm, summoners, elder lairs, NG+ boons, sim bot).</summary>
 public class FixesTests : IDisposable
 {
     private readonly string _tempDir;
@@ -460,5 +461,46 @@ public class FixesTests : IDisposable
         Assert.True(run.State.Player.Entity.HasStatus(StatusKind.Regen));
         // The end-of-round tick already healed 3 (10 → 13); the stunned enemy skipped.
         Assert.Equal(13, run.State.Player.Entity.Hp);
+    }
+
+    // --- D-wave: skirmisher rhythm, summoners, elder lairs, NG+ boons, sim ---
+
+    [Fact]
+    public void SkirmisherSlipsIntoShadowsOnARhythm()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        // templateId "direhound" resolves to a real Skirmisher def; stats below override.
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Skittish", templateId: "direhound"));
+        run.Execute("attack"); // enemy turn, counter 0: strike
+        run.Execute("attack"); // counter 1: strike
+        var lines = run.Execute("attack"); // counter 2: slip away
+        Assert.Contains(lines, l => l.Text.Contains("slips into the shadows"));
+        var enemy = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies[0];
+        Assert.True(enemy.Entity.HasStatus(StatusKind.Veil));
+    }
+
+    [Fact]
+    public void VeilOnEnemySwallowsTheNextStrikeAndIsVisible()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Skittish"));
+        var enemy = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies[0];
+        enemy.Entity.AddStatus(StatusKind.Veil, 1, 99);
+        // Enemy statuses are visible in combat — no hidden information.
+        var look = run.Execute("look");
+        Assert.Contains(look, l => l.Text.Contains("Veil x1") && !l.Text.Contains("(99t)"));
+        var hp = enemy.Entity.Hp;
+        var lines = run.Execute("attack");
+        Assert.Equal(hp, enemy.Entity.Hp); // the strike passed through smoke
+        Assert.False(enemy.Entity.HasStatus(StatusKind.Veil)); // charge consumed
+        Assert.Contains(lines, l => l.Text.Contains("passes through smoke"));
+    }
+
+    [Fact]
+    public void StatusSummaryHidesVeilDuration()
+    {
+        var e = new Entity { Name = "X", Hp = 5, MaxHp = 5 };
+        e.AddStatus(StatusKind.Veil, 2, 99);
+        Assert.Equal("Veil x2", e.StatusSummary());
     }
 }

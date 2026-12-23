@@ -63,7 +63,8 @@ public class Entity
             var suffix = s.Kind is StatusKind.Poison or StatusKind.Burn or StatusKind.Regen or StatusKind.Veil
                 ? $" x{s.Stacks}"
                 : "";
-            return $"{s.Kind}{suffix} ({s.Duration}t)";
+            // Veil counts charges, not rounds — its duration is meaningless noise.
+            return s.Kind is StatusKind.Veil ? $"{s.Kind}{suffix}" : $"{s.Kind}{suffix} ({s.Duration}t)";
         }));
     }
 }

@@ -26,12 +26,15 @@ public static class TestHelpers
         return run;
     }
 
-    public static EnemyDef DummyEnemy(int hp = 20, int atk = 3, int def = 0, string name = "Dummy")
+    public static EnemyDef DummyEnemy(int hp = 20, int atk = 3, int def = 0, string name = "Dummy", string templateId = "ghoul")
     {
         // Use a real def id so EnemiesData.Get resolves correctly; stats/name are overridden.
+        // NOTE: the AI template comes from the RESOLVED template def (DefId = templateId),
+        // not from fields on this object — to test a specific AI, pass its templateId
+        // (e.g. "direhound" for a Skirmisher, "cultist" for a Caster).
         return new EnemyDef
         {
-            Id = "ghoul", // any real id works; stats below take precedence at spawn
+            Id = templateId, // any real id works; stats below take precedence at spawn
             Name = name,
             Description = "A training dummy that happens to fight back.",
             BaseHp = hp,
