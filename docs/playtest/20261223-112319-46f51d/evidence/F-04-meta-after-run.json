@@ -1,0 +1,28 @@
+{
+  "Embers": 57,
+  "UpgradeRanks": {
+    "vigor": 2,
+    "might": 1,
+    "ward": 1,
+    "fortune": 1
+  },
+  "UnlockedClasses": [
+    "ironclad"
+  ],
+  "SelectedClassId": "ironclad",
+  "Stats": {
+    "Runs": 3,
+    "Wins": 0,
+    "Deaths": 3,
+    "BestDepth": 5,
+    "TotalKills": 43,
+    "BossAttempts": 2,
+    "BossWins": 0,
+    "TotalEmbersEarned": 115,
+    "RunsByClass": {
+      "ironclad": 3
+    }
+  },
+  "NextSeed": 1008,
+  "NgPlus": 0
+}

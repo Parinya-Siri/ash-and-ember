@@ -1,0 +1,150 @@
+# Runlog — playtest 20261223-112319 (agent 46f51d)
+
+- Agent: 46f51d
+- Work dir: C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\46f51d
+- Sandbox saves: C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\46f51d\saves
+- Prod commit under test: caf632c (main, v0.4)
+- Seeded meta snapshot: Embers 44, upgrades vigor/might/ward rank 1, Ironclad unlocked+selected, NextSeed 1006, Runs 2 / Wins 0 / Deaths 2, BestDepth 5.
+
+## Run 1
+- Setup smoke test: runner OK (look+quit → real Sanctum output, 573 ms). Starting Run 1 with seeded meta (Ironclad, 44 Embers).
+- T01 Sanctum: status/upgrades/classes to plan Ember spend before entering.
+- T02: bought Vigor r2 (18) + Fortune r1 (12), 14g left. Entered F1 seed 1006: boon War Banner (+1 ATK), omen Shrines Wake (65% monster rooms). Start: Broken Alcove (2,2). NOTE: intermittent file locks on playtest folder; runner append made robust (retry).
+- T03 F1: info pass — HP 42/42, ATK 8, DEF 4, CRIT 7%, 10g. Map: ring of unexplored around (2,2). Heading west.
+- T04 F1 Weeping Hall (1,2): took Hex Charm + Bronze Ring + gold; moved north (unknown).
+- T05 F1 Whispering Gallery (1,1): loot taken (+13g). Found heavy chest; opening cautiously.
+- T06 F1 Whispering Gallery: opened chest (loot, no trap); looting contents.
+- T07 F1: chest loot = Rusted Hauberk + Flanged Mace + 14g; comparing to equipped Soldier's gear.
+- T08 F1: equipped Flanged Mace (+2 ATK), Rusted Hauberk (+1 DEF/+4 HP), Hex Charm (+2/+1/+3); Bronze Ring left in bag. Old Soldier's gear kept for selling.
+- T09 F1: geared up (ATK 11, DEF 5, 42/49 HP, 37g). Map legend lacks '.' glyph seen on map (noted). Moving north to (1,0).
+- T10 F1 Crumbled Cellar (1,0): took Widow's Axe + gold; back south to (1,1).
+- T11 F1: back at Whispering Gallery (52g). Heading east to (2,1).
+- T12 F1 Ash-Silted Landing (2,1): heavy chest found; opening.
+- T13 F1: chest loot taken; checking map to plan route.
+- T14 F1: logged F-01 (map legend lacks '.' glyph; root cause RunController.cs:2110/2118). Chest loot checked; moving east to (3,1).
+- T15 F1 Sunken Archive (3,1): Gilded Shrine — chose offer gold (-20) for random blessing (71g→51g; blessing upside > scrape EV). Chest gave Iron Mace +3 ATK (upgrade!) + Bone Totem. East exit hinted guarded (stairs?).
+- T16 F1: shrine blessing +1 ATK this run. Equipped Iron Mace (+3). Heading south to (3,2); east guard (stairs?) deferred.
+- T17 F1 Storage Nook (3,2): read tablet; back west, south to (2,3) (unknown, last in batch).
+- T18 F1 Rat Warren (2,3): COMBAT vs Bleak Skeleton 12HP + Cave Leech 10HP (plague). ATK 13 vs 42/49 HP. Striking leech first.
+- T19: leech dead (+7g); skeleton raised +3 block. Hitting skeleton again.
+- T20: combat won (skeleton crit 19dmg, +6g; gold 64). Routing back through known rooms to (0,1) (last unexplored west cluster).
+- T21 F1 Drowned Nave (0,1): Shrine of Old Blood — chose pray (50% +5 max HP; no downside stated vs -8 HP for +1 ATK before elite fight).
+- T22: pray failed (no penalty, as expected). Heading back east to (3,1) to face the stairs guardian.
+- T23 F1: at (3,1) ready. Moving east into the guardian room (4,1).
+- T24 F1 Collapsed Stairwell (4,1): STAIRS + guardian pair (Skeleton 12 + Ghoul 14). Checking abilities before engaging.
+- T25: Hammer Toss (x1.35≈17) on Ghoul 14HP — should one-shot. Skeleton acting after.
+- T26: Hammer Toss killed Ghoul (+8g; 16 dmg vs x1.35≈17 expected — noted). Skeleton +3 block; attacking.
+- T27: skeleton at 3HP (hit for 9 = 13 ATK -3 block -1 DEF); it hit me for 1. Finishing.
+- T28: guardian pair dead (+8g, gold 80). Crit hit for 27 vs expected ~19 (ATK 13 x1.5) — investigating crit math. Stairs here.
+- T29: crit math verified vs GDD (crit x2 documented, CombatSystem.cs:23) — no finding. F1 fully explored (10 rooms, 80g, 41/49 HP). Descending to F2.
+## Floor 2 begins
+- T31 F2: logged F-02 (Turns stat = combat rounds only). Exploring north to (3,1).
+- T32 F2 Ash-Silted Landing (3,1): took Ashwood Club + gold; north to (3,0).
+- T33 F2 Bone-Chalked Grotto (3,0): heavy chest; opening.
+- T34 F2: TRAP chest at (3,0) — needles -9 HP (32/49). 'Few coins and a dead spider' inside; checking if coins are takeable.
+- T35 F2: trap coins auto-granted (+8g, 101 total); spider = flavor only. 32/49 HP. East to (4,0).
+- T36 F2 Drowned Nave (4,0): COMBAT Dire Hound 17HP (evasive). 32/49 HP. Hammer Toss (x1.35+Weaken) to kill/near-kill.
+- T37: hound dead (+8g, 109g). Dropped Iron Mace +2 ATK vs my equipped Iron Mace +3 ATK — same-name/different-stat equip hazard. Looting + comparing.
+- T38: hound drop auto-stacked (2x Iron Mace in play: +3 equipped, +2 bag). Code shows BestOf tiebreak (RunController.cs:563) — probing: unequip, equip-by-name, verify +3 wins.
+- T39: PROBE CONFIRMED — equip-by-name picked better same-named mace (+3 over +2); morning report's equip issue fixed in this build. Equipping Ashwood Club (+3, Leech +1HP/kill). South to (4,1).
+- T40 F2 Broken Alcove (4,1): COMBAT Cave Leech 13HP (plague). 32/49. Basic attack — abilities reserved for guardian.
+- T41: leech 13→1HP, bit me for 1 (no plague status shown — 'carries plague' flavor vs observed). Finishing it.
+- T42: plague checked in code — real (40% on-hit Poison, EnemiesData.cs:22), just didn't proc; no finding. Leech dead (+12g, 121g). South to (4,2).
+- T43 F2 Toppled Bazaar (4,2): another Cave Leech 13HP. (HP 31→32 confirmed Leech enchant +1/kill works.) Attacking.
+- T44: leech one-shot (+10g, 131g, Leech +1HP→33/49). East to (5,2).
+- T45 F2 Flooded Passage (5,2): Cultist Acolyte 14HP (caster: Weaken opener + 25% poison per data). 33/49. Attacking.
+- T46: cultist dead (+12g, 143g; Saint's Phalanx dropped — worse than Hex Charm, sell later). North to (5,1).
+- T47 F2 Mold-Choked Vault (5,1): Nameless Shrine — chose heal 8 HP (33→41/49) over gold gamble (143g plenty); guardian stairs north next.
+- T48: healed +8 (41/49). Moving north into guardian room (5,0).
+- T49 F2 Crumbled Cellar (5,0): STAIRS + guardian pair: Bone Golem 29HP (DEF~3) + Skeleton 16HP. 42/49. Hammer Toss on Golem (dmg + Weaken its heavy hits).
+- T50: Hammer Toss 13 dmg + Weaken on Golem (16 left); both raised guards (+3/+4). Attacking Golem again.
+- T51: Golem ~8HP (took 8, 3 blocked); Weakened enemies hitting for 1 each (40/49). Finishing Golem.
+- T52: Golem dead (+8g, 151g; Serrated Dagger drop = sell material). Skeleton hit me for 1 (39/49). Attacking Skeleton 16HP+guard.
+- T53: 'attack 2' after Golem died → 'You see no 2 here' (indices shift post-death; sane error). Attacking Skeleton by name.
+- T54: Skeleton 5HP + guard 4. Finishing.
+- T55: guardian pair dead (159g, 39/49). Stairs at (5,0) but 3 rooms + merchant unaccounted — sweeping first. Chaining to (5,3).
+- T56 F2 Storage Nook (5,3): MERCHANT found (omen fulfilled). Browsing stock with 159g.
+- T57 shop: buying Strength Elixir (35g, +2 ATK perm this run) + 2 Healing Potions (40g) → 84g left. Listing inventory to sell junk.
+- T58: bought last potion (20g→66g; F-03 logged). Testing sell semantics with Serrated Dagger [11] before batching junk sells (descending indices keep listing stable).
+- T59: selling junk descending (Phalanx, Mace+2, Flanged, Totem, Axe, Chainshirt, Shortsword, Ring); keeping Mace+3 backup + consumables.
+- T60: sold 8 junk items (+121g → 198g; sell prices ~11-19g/common — generous). Left shop, drinking Strength Elixir (+2 ATK perm).
+- T61: elixir in (ATK 15, 41/49, 198g). Sweeping last F2 rooms — chaining (5,3)→(3,3).
+- T62 F2 Chapel of Dust (3,3): took Notched Cleaver + gold; routing back via (3,1) to (2,1) (last room).
+- T63 F2 Sunken Archive (2,1): read tablet (+14g from (3,3) earlier). Last room done — routing back to (5,1) for the stairs.
+- T64: F2 complete (12 rooms, 6 kills, 2 shrines, merchant +121g sold, 212g, 41/49, 3 potions). Descending to F3.
+## Floor 3 begins (Ember Bloom omen again)
+- T65 F3: 41/49, ATK 15, 212g, 9 rooms unexplored. North to (5,1).
+- T66 F3 Broken Alcove (5,1): Nameless Shrine — gamble (-10g → 50% +40g; +EV, HP fine at 84%).
+- T67: gamble WON (+40g → 242g). North to (5,0).
+- T68 F3 Ash-Silted Landing (5,0): Saint's Phalanx (2nd copy — sell material) + gold; chaining back south to (5,3).
+- T69 F3 Bone-Chalked Grotto (5,3): read tablet (+14g → 256g); west to (4,3).
+- T70 F3 Sunken Archive (4,3): COMBAT Dire Hound 21HP (25% evasion — basic attacks risky). 41/49. Hammer Toss + Weaken.
+- T71: Hammer Toss 20 dmg (hound 1HP left, Weakened; it hit for 1 → 40/49). Finishing with basic attack (25% evade risk noted).
+- T72: hound dead (+12g, 268g, 41/49). West to (3,3).
+- T73 F3 Toppled Bazaar (3,3): Grave-Worn Shroud + potion + gold; north to (3,2).
+- T74 F3 Mold-Choked Vault (3,2): heavy chest; stair + guardian hinted WEST ((2,2)). 3 rooms left: (3,1),(4,1),(2,2). Opening chest.
+- T75: chest = loot (no trap); looting + comparing to gear.
+- T76 F3: chest loot = 5 potions total, Phalanx (+2/+1/+3 = same as charm), Shroud/ +2s = sell mat; +19g → 287g. North to (3,1).
+- T77 F3 Storage Nook (3,1): heavy chest; opening.
+- T78: chest = loot; looting + checking.
+- T79 F3: spare Hex Charm (+2/+4) — totals tie equipped (+2/+1/+3); keeping DEF version, spare = sell mat. +20g → 307g. East to (4,1).
+- T80 F3 Collapsed Stairwell (4,1): MERCHANT (2nd, omen). Browsing with 307g + 6 junk items to sell.
+- T81 shop: game gold 319 (my earlier RUNLOG arithmetic was off — game consistent). Bought Curseling (30g curse insurance); skipped Duskbow (keep Leech club), Buckler (-2 ATK trade), scroll (skips F4 content). Selling 7 junk items descending.
+- T82: sold 7 items (+115g → 404g). Inventory: 5 potions, dew, Curseling. F3 sweep done except (2,2) — moving in on the guardian stair.
+- T83 F3 Flooded Passage (2,2): ELITE Marrow Knight 42HP (guard-heavy). 41/49, 5 potions. Hammer Toss opener (+Weaken).
+- T84: Hammer Toss 15 (knight 27HP); it guarded +6. Shield Bash (x1.2 + stun + 4 block) through the turtle.
+- T85: Shield Bash 9 (6 blocked; knight 18HP, STUNNED, my +4 block). Attacking.
+- T86: knight 8HP (Stun skipped its T84 phase — worked as designed; it hit T85 for 7 → 34/49). Finishing.
+- T87: ELITE dead in 4 actions, only 7 dmg taken (416g). Potion 34→46/49 before F4. Descending.
+## Floor 4 begins (Quiet Deep omen: -10% enemies, 35% monsters, no trap chests)
+- T88 F4: 47/49, 416g, 4 potions+dew+Curseling. North to (3,2).
+- T89 F4 Collapsed Stairwell (3,2): empty junction. North to (3,1).
+- T90 F4 Storage Nook (3,1): read tablet; north to (3,0).
+- T91 F4 Weeping Hall (3,0): read tablet; F5 stairs guarded EAST ((4,0)). Sweeping west first. West to (2,0).
+- T92 F4 Drowned Nave (2,0): COMBAT Venom Stalker 27HP + Hollow Knight 34HP. 47/49 (poison status? — watch ticks). Hammer Toss on Stalker.
+- T93: BAD round — Hammer Toss missed (stalker evade), stalker crit 9 + poison applied (2/round), knight +7 block. 36/49. Shield Bash on Stalker (stun its pressure + 4 block).
+- T94: Shield Bash 13 + stun (stalker 14HP); knight 3 thru block (32/49); poison tick 1. Attacking Stalker.
+- T95: STALKER 1HP but I'm 22/49 (45%) — stalker re-poisoned + both hitting (4+4+2). Going for the kill over flee (flee fail at 22HP = death territory).
+- T96: attack missed AGAIN (2 evades); Stalker (1HP) popped Veil (next strike passes through); Knight +7 guard; poison 1 → 21/49. Eating the Veil now, kill next turn.
+- T97: CRITICAL 13/49 — Veil eaten as planned, Stalker re-poisoned, took 2+4+2. Rally (+~10, saves potions for F5) instead of potion.
+- T98: Rally +10 but took 8 (15/49). Stalker 1HP — going for the kill (evade risk; defend/potion fallback next round).
+- T99: STALKER DEAD (+12g, 428g, 16/49; poison stopped ticking). Knight solo 34+7 guarding. Hammer Toss (Weaken + net dmg).
+- T100: Hammer Toss net 8 (knight 26, Weakened; it hit 3 → 13/49 CRIT). Shield Bash (stun + 4 block + bigger net) at critical HP.
+- T101: Shield Bash 16 (knight 10HP, STUNNED, my +4 block). Finishing blow.
+- T102: Shield Bash 9 (knight 1HP!) but it hit for 7 → ME 6/49 (12%). No gamble at 6HP — potion (→18), kill next round. Potions 3→2.
+- T103: potion → 18/49; Knight guarded +7 at 1HP. Net 2 thru block should finish it.
+- T104: F4 double fight won the hard way (442g; low point 6/49; balance note for report). 18/49, 2 potions. Sweeping west cluster: chaining to (2,2).
+- T105 F4 Crumbled Cellar (2,2): Idol of the Pit → Martyr's Crown [+3 ATK/-4 HP/+8% CRIT, CURSED]. Accepted: net +1 ATK +8% CRIT (~+15% exp dmg) vs -1 DEF/-7 maxHP; Curseling covers curse; faster kills compound on F5.
+- T106: equipped Martyr's Crown (cursed); Hex Charm to bag. Verifying net stats.
+- T107: crown in (ATK 16, DEF 4, CRIT 15%, 19/42, 442g). West to (1,2).
+- T108 F4 Mold-Choked Vault (1,2): loot (dagger, Bone Plate, potion, gold); north to (1,1).
+- T109 F4 Ash-Silted Landing (1,1): took Rusted Shortsword + gold (dead end); chaining back east to (3,2).
+- T110 F4: west cluster cleared (475g). East to (4,2); then (4,3), then the guarded F5 stair at (4,0).
+- T111 F4 Bone-Chalked Grotto (4,2): MERCHANT (bonus on Quiet Deep). Browsing with 475g + junk; checking Bone Plate vs Hauberk.
+- T112 shop F4: GREAT rolls found — Rusted Shortsword +6 ATK, Serrated Dagger +5 Venom (depth rares). Buying Leather Jerkin (39g, armor upgrade +4% crit) + Greater Healing (45g, 26HP). Listing for desc sells.
+- T113: bought Jerkin + Greater (391g left). Selling Bone Plate [9] + Iron Mace [6] descending; keeping Club/Charm/Dagger+5 as backups.
+- T114: sold junk (+26g → 417g). Left shop; equipping Rusted Shortsword +6 and Leather Jerkin; verifying build.
+- T115: build set (ATK 19, DEF 4, CRIT 19%, 19/45, 417g). Sweeping last F4 room (4,3), then guardian stair at (4,0).
+- T116 F4 Broken Alcove (4,3): COMBAT Living Shadow 26HP ('knows all your guards') at 19/45 — bad timing. Hammer Toss opener (+Weaken).
+- T117: shadow one-shot (+14g, 431g). Potion 19→31/45 before guardian. Chaining to (3,0); F5 stair next door east.
+- T118 F4: prepped (31/45, 3+1 potions, dew, Curseling). Moving east into guardian stair room (4,0).
+- T119 F4 Flooded Passage (4,0): ELITE Marrow Knight 44HP vs me 31/45 (ATK 19, CRIT 19%). Hammer Toss opener (+Weaken).
+- T120: Hammer Toss 22 (knight 22HP, Weakened); guarded +6. Shield Bash (stun + net ~13 + 4 block).
+- T121: Shield Bash net 10 (knight 12HP, STUNNED, my +4 block). Attacking.
+- T122: F4 elite down in 3 actions (crit 37, zero dmg taken; 445g). Free potion 31→43/45. Descending to F5 (gauntlet + Ashen King).
+## FLOOR 5 — Hall of Cinders begins (43/45, 3 potions + Greater + dew, ATK 19/DEF 4/CRIT 19%)
+- T123 F5: corridor of 4 rooms to the King. Moving east into (1,3).
+- T124 F5 (1,3): GAUNTLET 1 — Grave-Warden 57HP + Doomcaller 34HP (caster). 43/45. Shield Bash on Doomcaller (dmg + stun its casting + 4 block).
+- T125: Shield Bash 23 (Doomcaller 11, STUNNED; my +4 block); Warden guarded +10. Finishing Doomcaller.
+- T126: Doomcaller dead (+18g). Warden hit 8 (35/45). Attacking Warden 57HP (+10 guard earlier).
+- T127: 17 dmg (warden 40); it hit 9 (26/45). Hammer Toss (bigger + Weaken its 9s).
+- T128: Hammer Toss 25 (warden 15, Weakened; guarded +6). Shield Bash to finish thru block.
+- T129: GAUNTLET 1 won (warden crit'd; +14g + lair +32g & Obsidian Bead; 509g). Free potion 26→38/45. East into gauntlet fight 2.
+- T130 F5 (2,3): loot room (Hex Charm dup + gold); east toward fight 2 at (3,3).
+- T131 F5 (3,3): GAUNTLET 2 — Wraith 33HP (sympathetic wounds?) + Living Shadow 33HP. 38/45. Hammer Toss on Wraith (+Weaken).
+- T132: Hammer Toss MISSED (wraith evade); took 7+12 → 19/45. Shield Bash on Shadow (stun its 12s + 4 block + ~20 dmg).
+- T133 F5 (3,3): DEATH — gauntlet fight 2. Wraith crit 19 (thru my 4 block) killed me at 19/45 after Hammer Toss missed (wraith evade) + Shadow's 12-dmg round. Accounting: Floor 5, 18 kills, 43 combat-rounds, 536g, +43 Embers (total 57). Run 1 ENDED (death, deepest content reached).
+- T134: QA probes (deliberate): fresh run seed 1007 — bad-argument parser tests.
+- T135: probes clean (4/4 sensible errors). Abandoning probe run via 'no'; checking meta not polluted.
+- T136 review: balance sweep --simulate 200 (sandbox meta): 0 wins (0.0%), avg floor 3.54, dist F3 113/F4 65/F5 22, avg embers/run 24.5 → logged F-05 (Major, decision needed).
+- T137 review: dotnet test skipped (no code changes during playtest; findings are tuning/semantics-level). Assembling REPORT.md → FINAL. Run 1 outcome: death F5 gauntlet fight 2; folder committed to main; dev worktree sync per §6 steps 5-6.
