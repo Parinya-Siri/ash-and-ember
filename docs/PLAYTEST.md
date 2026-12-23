@@ -1,0 +1,308 @@
+# Ashen Depths — Playtest Guide
+
+Instructions for the `/playtest` slash command (defined in `opencode.json` at the project root).
+Goal: **the agent plays the game itself, honestly, turn by turn — then writes a QA/playtest review.**
+
+## 0. Concurrency: multiple agents may playtest at the same time
+
+Isolation is mandatory. Every playtest agent runs inside its own sandbox and never touches the
+player's live saves or another agent's files:
+
+- **Agent ID**: pick a unique 6-char suffix once at setup (e.g. first 6 chars of a new GUID,
+  lower-case). Call it `<ID>` below.
+- **Work dir** (transient plumbing): `C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\<ID>\`
+  — yours alone. Contains `turn.txt` and `run-turn.ps1`. Nothing of value lives here; it may be
+  wiped between sessions.
+- **Playtest folder** (the record — persistent, in the repo):
+  `docs/playtest/<yyyyMMdd-HHmmss>-<ID>/` created at setup (§2.5). Contains `FINDINGS.md`,
+  `RUNLOG.md`, `REPORT.md` (final), `evidence/`. **This folder is the source of truth for the
+  playtest** — everything you discover gets written there immediately (§1 rule 6). The player and
+  other agents can read it live.
+- **Save sandbox**: `<workdir>\saves\`. Every game launch (including `--simulate`) MUST set
+  `ASHEN_DEPTHS_SAVE_DIR=<workdir>\saves` first (the runner script below does this). The game
+  honors this env var; `SaveDirectoryOverride` still wins over it (tests), and unset/empty means
+  the default `%APPDATA%\AshenDepths`.
+- **Seeding**: at setup, copy the live `%APPDATA%\AshenDepths\meta.json` into the sandbox (if it
+  exists) so you playtest against the player's real meta progress. If absent, the sandbox simply
+  starts fresh. **Never write to the live save directory** — reading it once to seed is the only
+  permitted access.
+- **Resuming/taking over**: if you're continuing an existing playtest folder (your session died,
+  or you're taking over another agent's run), read `FINDINGS.md` + `RUNLOG.md` FIRST and continue
+  from their state. Never re-derive what's already recorded; never overwrite another agent's folder.
+
+With isolation in place there is no backup/restore dance: your run outcomes live in your sandbox,
+the player's saves are untouched, and two agents can descend simultaneously without interfering.
+
+## 1. Ground rules (non-negotiable)
+
+1. **You are the player.** Every in-game decision is made by you, after reading the game's actual output.
+   No autonomous bot plays the game. The built-in `--simulate` balance bot is a *tuning tool* — allowed
+   only in the review phase (§6), never as a substitute for playing.
+2. **No game-code changes during the playtest.** You are testing, not fixing. Record suspected bugs
+   and fix ideas in the report instead. (Harness/plumbing files in your work dir are fine.)
+3. **Honest play.** Base decisions only on what the game shows on screen. The sandbox save files
+   (`saves/run.json`, `saves/meta.json`) may be read for **QA state-consistency checks only**
+   (e.g. verifying HP after a hit) — never to gain an advantage a real player wouldn't have
+   (hidden enemy stats, map secrets, RNG state).
+4. **Never run `RESET YES`** — not even inside your sandbox (it would destroy the seeded meta you
+   are playtesting).
+5. **Think out loud, briefly.** After each batch of output: 1–3 sentences of reasoning ("low HP +
+   ambush risk → retreat and potion"), then act.
+6. **Record as you go — never rely on memory.** This is the cardinal rule of this guide:
+   - **FINDINGS.md**: the moment you spot anything noteworthy (bug, oddity, doc drift, UX friction,
+     balance smell, clever design moment), append a full entry *in the same turn* — before your
+     next command. Don't batch findings up; a finding not yet written down is a finding that can
+     be lost (clobbered file, crashed session, compacted context).
+   - **RUNLOG.md**: after each turn, append one terse line: what you decided, why, and what
+     happened (damage taken, rooms cleared, resources spent).
+   - **evidence/**: for any confirmed bug, capture the raw repro output (see §3 capture) and
+     reference it from the finding.
+   - The final REPORT.md is *assembled from these files* — if it's missing something, that's a
+     recording failure; fix the recording discipline, not the report.
+
+## 2. Setup (once per playtest)
+
+1. **Agent ID + work dir** (see §0):
+   ```powershell
+   $ID = [guid]::NewGuid().ToString("N").Substring(0,6)
+   $wd = "C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\$ID"
+   New-Item -ItemType Directory -Force -Path "$wd\saves" | Out-Null
+   ```
+2. **Seed the sandbox** from the live meta (read-only copy):
+   ```powershell
+   if (Test-Path "$env:APPDATA\AshenDepths\meta.json") {
+       Copy-Item "$env:APPDATA\AshenDepths\meta.json" "$wd\saves\meta.json"
+   }
+   ```
+3. **Build** from the project root:
+   ```powershell
+   dotnet build AshenDepths.sln -c Release --nologo -v q
+   ```
+   Executable: `src\AshenDepths.Cli\bin\Release\net8.0\ashendepths.exe`
+   (If another agent's build holds output files and yours fails on a file lock, wait a few seconds
+   and retry once.)
+4. **Write the runner script** `<workdir>\run-turn.ps1` (per-agent; sets the save env var, handles
+   the resume protocol, optional output capture):
+   ```powershell
+   param([string]$TurnFile = "<workdir>\turn.txt", [string]$Capture)
+   $exe = "<repo>\src\AshenDepths.Cli\bin\Release\net8.0\ashendepths.exe"
+   $env:ASHEN_DEPTHS_SAVE_DIR = "<workdir>\saves"
+   $lines = @(Get-Content $TurnFile)
+   # Resume protocol: with a run in progress the game's first stdin line answers Continue? (yes/no).
+   # Auto-prepend 'yes' unless the caller already answered explicitly.
+   if ((Test-Path "<workdir>\saves\run.json") -and ($lines[0] -notin @('yes','no'))) {
+       $lines = @('yes') + $lines
+   }
+   $tmp = [System.IO.Path]::GetTempFileName()
+   $lines | Set-Content $tmp
+   if ($Capture) {
+       cmd /c "`"$exe`" < `"$tmp`"" | Tee-Object -FilePath $Capture
+   } else {
+       cmd /c "`"$exe`" < `"$tmp`""
+   }
+   Remove-Item $tmp -ErrorAction SilentlyContinue
+   ```
+5. **Start `notes.md`** — no: start the **playtest folder** (§2.5 below). The work dir holds only
+   plumbing; all record-keeping lives in the repo folder.
+
+### 2.5 Create the playtest folder (do this BEFORE the first game launch)
+
+```
+docs/playtest/<yyyyMMdd-HHmmss>-<ID>/
+├── FINDINGS.md      # header + table of contents; entries appended as discovered (§1 rule 6)
+├── RUNLOG.md        # header (agent ID, sandbox path, meta snapshot at start); one line per turn
+├── REPORT.md        # create now with header + "status: IN PROGRESS"; filled in at review phase
+└── evidence/        # raw captured outputs (F-01-*.txt etc.), created on first need
+```
+
+`FINDINGS.md` header template:
+
+```markdown
+# Findings — playtest <yyyyMMdd-HHmmss> (agent <ID>)
+Append-only. Newest entry at the bottom. IDs are permanent: F-01, F-02, ...
+
+| ID | Severity | Status | One-liner |
+|----|----------|--------|-----------|
+```
+
+Each finding entry (append immediately on discovery):
+
+```markdown
+## F-01 — <one-line title>  [<severity: Critical|Major|Minor|Cosmetic|Idea> — <open|confirmed|retracted>]
+- **When**: run/turn/where (e.g. "run 1, F1 Broken Alcove, seed 1002")
+- **Observed**: what actually happened (paste the relevant output lines)
+- **Expected**: what should happen (cite GDD/README/code if known)
+- **Repro**: exact commands; evidence file if captured (evidence/F-01-*.txt)
+- **Suspected cause**: best guess from code reading (optional)
+- **Notes**: context, whether it blocked/corrupted anything
+```
+
+`RUNLOG.md` line template (one per turn, terse):
+
+```markdown
+- T04 F1 (2,0) Gilded Shrine: chose scrape (EV+ at 10g) → trap -5HP. [F-02]
+```
+
+(`[F-0x]` cross-references findings mentioned in that turn.)
+
+`REPORT.md` starts as:
+
+```markdown
+# Playtest Report — <date> (agent <ID>)
+**Status**: IN PROGRESS  ← flip to FINAL at review phase
+```
+
+## 3. The pipe-play loop
+
+The game is fully scriptable without modification:
+
+- The CLI reads commands from **stdin**; when stdin ends (EOF) it **auto-saves and exits cleanly**
+  ("The braziers gutter out. (Auto-saved.)").
+- During a run the game **auto-saves after every command** (`saves/run.json`), so state survives
+  between process launches. Launching the exe once per turn is fine (~1 s startup).
+
+**Each turn:**
+
+1. Write the next commands to `<workdir>\turn.txt`, **one per line**.
+   - If `saves/run.json` exists, the game first asks `Continue? (yes/no)` → the runner script
+     auto-prepends `yes` for you (that's why you should always launch via the runner).
+2. Run:
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File "<workdir>\run-turn.ps1"
+   # when capturing evidence for a finding:
+   powershell -NoProfile -ExecutionPolicy Bypass -File "<workdir>\run-turn.ps1" -Capture "<playtest-folder>\evidence\F-01-repro.txt"
+   ```
+   Redirect to a file only if output is expected to be huge.
+3. **Read the output.** Prompt tokens (`sanctum> `, `> `, `combat> `, `shop> `, `shrine> `) mark
+   which context each command ran in. Colors are disabled when redirected — plain text only.
+4. **Record (§1 rule 6): append any finding NOW; append the RUNLOG line.** Then think → decide
+   next commands → next turn.
+
+**Batching rules** (efficiency vs. honesty):
+
+- **Safe to batch** when later commands don't depend on unseen results: `look`, `map`, `status`,
+  `inventory`, `take all`, moving through rooms you already know are empty, `help`.
+- **Never batch decisions that depend on outcomes**: combat actions, shrine `choice`, shop `buy`,
+  `rest` (35% ambush!), `open` (trapped chests), `enter`. One at a time.
+- Moving into an unknown room can auto-switch context (monsters → combat; unconsumed shrine →
+  shrine context), so treat moves into unexplored rooms as single-command turns.
+
+**Run lifecycle:** a run ends with the `=== THE ACCOUNTING ===` block (death or victory); the
+sandbox `run.json` is then deleted and you're back in the Sanctum. Between runs you may spend
+Embers like a real player (§5) and `enter` again if the arguments call for more runs. Start a new
+`## Run N` section in RUNLOG.md for each run.
+
+## 4. Command reference (from source — verify surprises with in-game `help`)
+
+| Context | Verbs |
+|---|---|
+| Sanctum | `look`, `status`, `upgrades`, `upgrade <name>`, `classes`, `unlock <class>`, `choose <class>`, `enter [floor]`, `save`, `quit` |
+| Dungeon (global) | `help`/`?`, `status`/`st`, `inventory`/`inv`/`i`, `map`, `examine`/`x`/`inspect <what>`, `save`, `brief` (toggles compact room text) |
+| Dungeon (room) | `look`/`l`, `go <dir>` or bare `n`/`s`/`e`/`w` (also `move`, `go down`), `down`/`stairs`/`descend`, `take`/`get`/`loot [all\|item]`, `drop <item>`, `rest`, `talk`, `open`, `leave`, `read`, `use`/`drink <item>`, `equip <item>`, `unequip <slot>` |
+| Combat | `attack <#\|name>`/`a`/`hit`/`kill`, `look`/`l`, `ability <name> [#\|name]`/`cast`, `abilities`/`spells`, `defend`/`def`/`block`, `use`/`drink <item>`, `flee`/`run` |
+| Shop | `buy <#>`, `sell <#>`, `leave`/`done`, `look` |
+| Shrine | `choice <n>`/`choose <n>` (last numbered choice is always "leave"), `leave`, `look` |
+
+Notes: names are matched case-insensitively; some commands accept partial/alias forms. When unsure
+what a room/object accepts, use in-game `help` or `look` — discovering via the game is also QA data.
+
+## 5. Play discipline (how a competent player decides)
+
+- **Info first**: after entering a run and after every context change: `look` + `status` (+ `map`
+  when routing). Know your HP before every fight.
+- **Loot everything** you can carry; gold matters for the merchant; potions are life.
+- **HP thresholds**: below ~40% consider `rest` (only in a room you trust — ambush risk) or a potion;
+  below ~25% fight defensively (`defend`, abilities that mitigate) or flee if possible.
+- **Shrines**: read the choices; risky options usually pay. Decide like a player, note the gamble
+  in RUNLOG (and FINDINGS if the shrine's text/math looks wrong).
+- **Merchant**: buy what fixes your weakness (weapon > armor > potions usually), sell loot you won't use.
+- **Stairs**: elites guard them (floors 3–4; floors 1–2 have a scaled pair). Assume a fight before
+  `down`. Prep before descending.
+- **Floor 5**: two-fight gauntlet then the Ashen King (3 phases). Arrive with potions, note phase behavior.
+- **Between runs** (if playing multiple): spend Embers sensibly (survivability first early on; the
+  README targets ~15 focused runs to kill the King), then re-enter.
+- **On death**: don't rage-quit. Read the accounting, note what killed you in RUNLOG, plan, continue
+  if the arguments allow more runs.
+
+## 6. Review phase (after the run(s))
+
+1. **Balance sweep** (must run with the sandbox env var set so it uses YOUR sandbox meta —
+   which reflects the runs you actually played):
+   ```powershell
+   $env:ASHEN_DEPTHS_SAVE_DIR = "<workdir>\saves"
+   dotnet run --project src/AshenDepths.Cli -- --simulate 200
+   ```
+   Record win rate, average depth, Ember income (append as a finding/idea if notable).
+2. **Optional regression check** if a bug looks like a code defect: `dotnet test`.
+3. **Assemble REPORT.md from the recorded material** — re-read FINDINGS.md, RUNLOG.md, evidence/;
+   the report is synthesis, not reconstruction. Verify every finding has: severity, repro, and
+   (ideally) evidence. Triage the findings table (confirm/retract anything that dissolved on
+   reflection — mark it, don't delete it).
+4. **Flip REPORT.md status to FINAL**, fill in the format below.
+5. **Summarize in chat**: headline bugs by severity, top 3 suggestions, run outcome, folder path.
+
+## 7. QA checklist (observe throughout play — record hits in FINDINGS.md immediately)
+
+- **Parser quirks**: ambiguous verb prefixes, case handling, bad-argument errors (`attack 99`,
+  `go sideways`, `take nonexistent`, `choice 0`), unknown-command messages.
+- **State integrity**: after suspicious events compare visible vs saved state — HP clamping at 0/Max,
+  dead enemies still acting, gold/embers going negative, item duplication, `rest` twice in one room,
+  blocked/stunned entities behaving as described.
+- **Combat math**: damage vs stated ATK/DEF; block absorbing correctly; crits firing at stated rate;
+  ability costs/effects matching class descriptions (Ironclad defend bonus, Sytheblade combo cap, etc.).
+- **Text & presentation**: typos, inconsistent naming, map alignment, truncated/wrapped lines,
+  prompts appearing in wrong contexts, duplicate or missing output.
+- **Doc consistency**: GDD/README claims vs observed behavior (costs, percentages, room counts).
+- **Balance feel**: resource curves, potion economy, ambush frequency, difficulty spikes (which floor
+  killed you and why), Ember income vs upgrade costs, class viability.
+- **UX/information**: was there enough info to make good decisions (enemy HP? your HP? map legend?
+  what did you *wish* the game told you)?
+- **Edge probes** (label them as deliberate probes in the finding): rest at 1 HP, flee attempts,
+  shop with 0 gold, using items in wrong contexts, quitting mid-combat and resuming.
+
+## 8. REPORT.md format (final report, assembled from the folder's records)
+
+```markdown
+# Playtest Report — <date> (agent <ID>)
+**Status**: FINAL
+**Setup**: class, upgrades bought, arguments used, game build (commit/date), sandbox path,
+seeded-from meta snapshot, playtest folder path.
+
+## Summary
+3–5 bullets: how the run went, headline findings.
+
+## Run log
+Condensed from RUNLOG.md: floor reached, cause of death/victory, turns, notable rooms/fights,
+key decisions and why. (Seeds are fine to include — useful for repro.)
+
+## Bugs found
+From FINDINGS.md: ID, severity, repro steps, observed vs expected, suspected location,
+evidence file references.
+
+## Balance observations
+What felt too easy/hard/flat, with evidence (numbers from the run + --simulate output).
+
+## UX & clarity notes
+What confused you, what info was missing, text/presentation issues.
+
+## Improvement suggestions
+Prioritized: quick wins / medium effort / bigger design ideas. (Include positive design notes.)
+
+## What worked well
+Don't only list problems — note what played great.
+
+## Sandbox state
+Final sandbox meta/run summary. (Live player saves were never modified.)
+```
+
+## 9. Handling `/playtest` arguments
+
+`$ARGUMENTS` is free-form — interpret intent. Examples:
+
+- *(empty)* → one full run, current setup, player-like Ember decisions.
+- `3 runs` → play three runs, spending Embers between them; one report covering all.
+- `sytheblade` / `ironclad only` → honor class constraints (unlock/choose if affordable; note if not).
+- `no upgrades` / `fresh meta` → don't seed from the live meta; start the sandbox fresh
+  (note the constraint in the report).
+- `review only` → skip playing; review code/docs/GDD and produce a static report in the folder
+  instead (say so in the REPORT.md header; still use FINDINGS.md/RUNLOG.md conventions where they fit).

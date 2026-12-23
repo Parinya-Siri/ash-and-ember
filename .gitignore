@@ -1,0 +1,7 @@
+# Build artifacts
+bin/
+obj/
+
+# User-local
+*.user
+*.suo
