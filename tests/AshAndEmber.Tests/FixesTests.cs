@@ -693,4 +693,69 @@ public class FixesTests : IDisposable
         var lines2 = run.Execute("defend");
         Assert.DoesNotContain(lines2, l => l.Text.Contains("the The", StringComparison.OrdinalIgnoreCase));
     }
+
+    // --- b7f62e F-03: consumables show their effect where they are listed -----
+
+    [Fact]
+    public void ConsumableListingsShowEffectText()
+    {
+        // The summary itself.
+        Assert.Contains("Regen x3 for 3 rounds", ItemsData.DraughtOfDew().ShortSummary());
+        Assert.Contains("Heals 12 HP", ItemsData.HealingPotion().ShortSummary());
+        Assert.Contains("Heals 26 HP", ItemsData.GreaterHealingPotion().ShortSummary());
+
+        // Shop stock line — the playtest case: a blind purchase decision.
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        var room = run.State.Map.Room(run.State.CurrentRoomId);
+        room.Content.Kind = RoomContentType.Merchant;
+        room.Content.MerchantStock.Add(ItemsData.DraughtOfDew());
+        var stock = run.Execute("talk");
+        Assert.Contains(stock, l => l.Text.Contains("Draught of Dew") && l.Text.Contains("Regen"));
+
+        // Inventory line.
+        run.State.Player.Inventory.Add(ItemsData.DraughtOfDew());
+        var inv = run.Execute("inventory");
+        Assert.Contains(inv, l => l.Text.Contains("Draught of Dew") && l.Text.Contains("Regen"));
+    }
+
+    // --- b7f62e F-04 (Critical): DoT-tick kills pay like direct-hit kills -----
+
+    [Fact]
+    public void DotKillPaysGoldAndKillCredit()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 1, atk: 0, name: "Drips"));
+        var enemy = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies[0];
+        enemy.Entity.AddStatus(StatusKind.Poison, 1, 2);
+        var goldBefore = run.State.Gold;
+        var killsBefore = run.State.Kills;
+        var lines = run.Execute("defend"); // pass the turn; the poison tick finishes it
+        Assert.Contains(lines, l => l.Text.Contains("falls!") && l.Text.Contains("Drips"));
+        Assert.Equal(killsBefore + 1, run.State.Kills);
+        Assert.True(run.State.Gold > goldBefore, "a DoT kill must pay gold like any kill");
+        Assert.Empty(run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies);
+    }
+
+    [Fact]
+    public void DotKillOnTheKingTriggersVictory()
+    {
+        var app = new AppController(loadSavedRun: false);
+        app.Execute("enter");
+        var boss = new EnemyDef
+        {
+            Id = "ashenking", Name = "The Ashen King", Description = "test boss",
+            BaseHp = 1, BaseAttack = 1, BaseDefense = 0, CritChance = 0,
+            MinFloor = 5, MaxFloor = 5, Ai = AiTemplate.Boss, IsBoss = true,
+        };
+        TestHelpers.WithCombat(app.Run!, boss);
+        var king = app.Run!.State.Map.Room(app.Run!.State.CurrentRoomId).Content.Enemies[0];
+        king.Entity.AddStatus(StatusKind.Poison, 1, 2);
+        // The old bug: the DoT kill skipped HandleEnemyDeath entirely, so the
+        // only victory path in the game never ran — the player was left in a
+        // cleared throne room with no accounting.
+        app.Execute("defend");
+        Assert.False(app.HasActiveRun, "the run must settle");
+        Assert.Equal(1, app.Meta.Stats.Wins);
+        Assert.Equal(1, app.Meta.NgPlus);
+    }
 }

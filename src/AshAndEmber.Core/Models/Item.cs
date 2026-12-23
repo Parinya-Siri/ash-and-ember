@@ -22,8 +22,24 @@ public sealed class Item
         if (Mods.TryGetValue(StatMod.CritChance, out var crit)) parts.Add($"+{crit}% CRIT");
         if (Affix != AffixKind.None) parts.Add(AffixDisplayName());
         if (Cursed) parts.Add("CURSED");
+        // b7f62e F-03: consumables must be evaluable before purchase/use —
+        // the effect text was invisible in shop stock and inventory listings.
+        if (Consumable is not null) parts.Add(ConsumableEffect());
         return parts.Count == 0 ? "no enchantment" : string.Join(", ", parts);
     }
+
+    /// <summary>One-line effect text for consumables, shown wherever the item is
+    /// listed (shop stock, inventory, examine). b7f62e F-03.</summary>
+    public string ConsumableEffect() => Consumable switch
+    {
+        ConsumableKind.HealingPotion => $"Heals {Power} HP",
+        ConsumableKind.GreaterHealing => $"Heals {Power} HP",
+        ConsumableKind.StrengthElixir => $"+{Power} ATK for this run",
+        ConsumableKind.Curseling => "Removes one curse from equipped gear",
+        ConsumableKind.TeleportScroll => "Descends to the next floor immediately",
+        ConsumableKind.RegenDraught => $"Regen x{Power} for {Power} rounds",
+        _ => "",
+    };
 
     public static string AffixDisplayName(AffixKind kind) => kind switch
     {

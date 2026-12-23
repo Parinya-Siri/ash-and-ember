@@ -1573,8 +1573,13 @@ public sealed class RunController
         all.AddRange(LiveEnemies.Select(e => e.Entity));
         StatusSystem.TickAll(all, _log);
 
-        // Deaths from damage-over-time.
-        foreach (var enemy in LiveEnemies.ToList())
+        // Deaths from damage-over-time. Iterate the UNFILTERED enemy list:
+        // LiveEnemies already excludes dead entities, so the old loop's
+        // !Alive check never fired and DoT kills skipped gold, drops, kill
+        // credit — and the King's victory accounting (b7f62e F-04, Critical).
+        // HandleEnemyDeath early-returns on alive entities and removes the
+        // corpse from Content.Enemies, so the snapshot iteration is safe.
+        foreach (var enemy in CurrentRoom.Content.Enemies.ToList())
         {
             if (!enemy.Entity.Alive) HandleEnemyDeath(enemy);
         }
