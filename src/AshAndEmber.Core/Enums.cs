@@ -36,6 +36,7 @@ public enum RoomContentType
     TrappedChest,
     Stairs,
     BossArena,
+    Lair, // mini-boss home, floors 3-4 (appended last: saves serialize enums by name)
 }
 
 public enum AiTemplate

@@ -38,6 +38,9 @@ feeling stronger than the last — and every class should feel like a different 
 - **Elites** guard the stairs on floors 3–4 (Marrow Knight / Cinder Wraith / Bonewrought
   Colossus); a pair of floor-scaled enemies guards floors 1–2. The stairs are barred
   until the guards fall.
+- **Lairs** (floors 3–4, 60% per floor, never under Quiet Deep): a mini-boss —
+  Grave-Warden or Ember Matron — makes its home in one room (map symbol `M`).
+  Killing it pays a lair hoard: bonus gold plus a one-floor-deeper item.
 - **Stairs** always present on 1–4; deeper start options (`enter 2` needs best depth 3,
   `enter 3` needs best depth 4) add risk/reward acceleration.
 - Enemy scaling by floor: HP ×(1 + 0.3×(floor−1)), ATK ×(1 + 0.25×(floor−1)).

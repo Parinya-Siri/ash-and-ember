@@ -163,6 +163,22 @@ public static class GenerationSystem
             map.Rooms[id].Content.Kind = RoomContentType.TrappedChest;
         }
 
+        // Lair (floors 3-4): a mini-boss makes its home here and its hoard pays
+        // for the trouble. Never under the Quiet Deep — that omen promised safety.
+        if ((floor == 3 || floor == 4) && omen.Id != "quietdeep" && rng.Chance(60))
+        {
+            var id = Take();
+            if (id.Length > 0)
+            {
+                var lair = map.Rooms[id];
+                var mini = EnemiesData.MiniBossForFloor(floor, rng);
+                lair.Content.Kind = RoomContentType.Lair;
+                lair.Name = $"{mini.Name}'s Lair";
+                lair.Description = "The air is thick and still. Everything here was once someone who came through.";
+                lair.Content.Enemies.Add(EnemyInstance.Create(mini, floor, ngPlus, hpBonus, atkBonus));
+            }
+        }
+
         // Loot caches (Blood Moon: one extra; Ember Bloom: generated a floor deeper).
         var lootCount = Math.Max(1, assignable.Count / 4) + (omen.Id == "bloodmoon" ? 1 : 0);
         for (var i = 0; i < lootCount; i++)

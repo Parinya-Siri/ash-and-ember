@@ -1251,6 +1251,16 @@ public sealed class RunController
             _log.Add(new Line($"It drops: {drop.Name} ({drop.ShortSummary()}).", LineKind.Reward));
         }
 
+        // Mini-bosses pay a lair hoard on top of everything else.
+        if (enemy.Def.IsMiniBoss)
+        {
+            var hoard = 12 + State.Floor * 4;
+            State.Gold += hoard;
+            var prize = LootSystem.GenerateItem(State.Floor + 1, _rng);
+            State.Player.Inventory.Add(prize);
+            _log.Add(new Line($"You ransack the lair: +{hoard} gold — and a {prize.Name} ({prize.ShortSummary()}) rolled up in a shroud.", LineKind.Reward));
+        }
+
         if (enemy.Def.IsBoss)
         {
             EndRun(true, "The Ashen King kneels, crumbles, and is finally just ash. The dungeon exhales.");
@@ -1955,6 +1965,9 @@ public sealed class RunController
             case RoomContentType.Loot when !content.Consumed:
                 lines.Add(new Line($"You see: {string.Join(", ", content.Loot.Select(i => i.Name))} and a small pile of gold. (TAKE to collect.)", LineKind.Info));
                 break;
+            case RoomContentType.Lair when content.Enemies.Any(e => e.Entity.Alive):
+                lines.Add(new Line("Fresh drag-marks circle the room's center. Something massive makes its home here.", LineKind.Warning));
+                break;
         }
 
         var enemies = LiveEnemies;
@@ -2060,7 +2073,7 @@ public sealed class RunController
             lines.Add(new Line(rowStr.TrimEnd(), LineKind.Normal));
         }
         lines.Add(new Line("  " + string.Join(" ", Enumerable.Range(minCol, maxCol - minCol + 1)), LineKind.Normal));
-        lines.Add(new Line("@ you   # room   > stairs   $ merchant   + shrine   ~ lore   ! chest   * loot   X monsters   ? unexplored", LineKind.Normal));
+        lines.Add(new Line("@ you   # room   > stairs   $ merchant   + shrine   ~ lore   ! chest   * loot   X monsters   M lair   ? unexplored", LineKind.Normal));
         return lines;
     }
 
@@ -2081,6 +2094,7 @@ public sealed class RunController
             RoomContentType.Lore when !content.Consumed => "~",
             RoomContentType.TrappedChest when !content.Consumed => "!",
             RoomContentType.Monsters when content.Enemies.Any(e => e.Entity.Alive) => "X",
+            RoomContentType.Lair when content.Enemies.Any(e => e.Entity.Alive) => "M",
             RoomContentType.Loot when !content.Consumed => "*",
             _ => "#",
         };

@@ -169,6 +169,25 @@ public static class EnemiesData
             MinFloor = 4, MaxFloor = 4, Ai = AiTemplate.Aggressive, AttackMultiplier = 1.2, IsElite = true,
         },
 
+        // ---- Mini-bosses (lair encounters, floors 3-4) ----
+        new EnemyDef
+        {
+            Id = "gravewarden", Name = "Grave-Warden",
+            Description = "A tomb warden that kept its vigil past death. Its lock-jaw still clicks open for inspection.",
+            BaseHp = 30, BaseAttack = 7, BaseDefense = 3, CritChance = 5,
+            MinFloor = 3, MaxFloor = 4, Ai = AiTemplate.Defensive, AttackMultiplier = 1.1, IsMiniBoss = true,
+        },
+        new EnemyDef
+        {
+            Id = "embermatron", Name = "Ember Matron",
+            Description = "A cult mother who fed her congregation to the flame. The flame has been feeding her back.",
+            BaseHp = 26, BaseAttack = 7, BaseDefense = 1, CritChance = 5,
+            MinFloor = 3, MaxFloor = 4, Ai = AiTemplate.Caster,
+            OpenerStatus = StatusKind.Burn, OpenerStacks = 2, OpenerDuration = 2,
+            OnHitStatus = StatusKind.Burn, OnHitChance = 40, OnHitStacks = 1, OnHitDuration = 2,
+            IsMiniBoss = true,
+        },
+
         // ---- Boss summons ----
         new EnemyDef
         {
@@ -199,8 +218,8 @@ public static class EnemiesData
     /// <summary>Pick 1-2 enemies appropriate for the given floor.</summary>
     public static List<EnemyDef> EncounterForFloor(int floor, Rng rng)
     {
-        var pool = All.Where(e => e.MinFloor <= floor && e.MaxFloor >= floor && !e.IsElite && !e.IsBoss).ToList();
-        if (pool.Count == 0) pool = All.Where(e => !e.IsElite && !e.IsBoss).ToList();
+        var pool = All.Where(e => e.MinFloor <= floor && e.MaxFloor >= floor && !e.IsElite && !e.IsBoss && !e.IsMiniBoss).ToList();
+        if (pool.Count == 0) pool = All.Where(e => !e.IsElite && !e.IsBoss && !e.IsMiniBoss).ToList();
         var count = floor <= 2 ? rng.NextInt(1, 2) : rng.NextInt(1, floor >= 4 ? 3 : 2);
         var chosen = new List<EnemyDef>();
         for (var i = 0; i < count; i++) chosen.Add(rng.Pick(pool));
@@ -211,6 +230,13 @@ public static class EnemiesData
     {
         var pool = All.Where(e => e.IsElite && e.MinFloor <= floor && e.MaxFloor >= floor).ToList();
         if (pool.Count == 0) return Get("marrowknight");
+        return rng.Pick(pool);
+    }
+
+    public static EnemyDef MiniBossForFloor(int floor, Rng rng)
+    {
+        var pool = All.Where(e => e.IsMiniBoss && e.MinFloor <= floor && e.MaxFloor >= floor).ToList();
+        if (pool.Count == 0) pool = All.Where(e => e.IsMiniBoss).ToList();
         return rng.Pick(pool);
     }
 }

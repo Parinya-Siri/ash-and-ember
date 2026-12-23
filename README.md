@@ -85,7 +85,8 @@ Each class bends a different rule — they are not stat reskins:
 ## The loop
 
 1. **Descend** — 5 procedurally generated floors: monsters, elites guarding stairs,
-   loot, shrines with risky choices, merchants, lore, trapped chests.
+   mini-boss lairs with hoards, loot, shrines with risky choices, merchants, lore,
+   trapped chests.
 2. **Die** (usually) — your deeds harden into Embers: `5 × floor reached + kills
    + boss damage ÷ 10` (+150 for victory), scaled by Ember Attunement.
 3. **Invest** — buy permanent ranks (Vigor, Might, Ward, Fortune, Alchemy,

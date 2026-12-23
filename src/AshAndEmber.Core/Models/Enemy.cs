@@ -18,6 +18,8 @@ public sealed class EnemyDef
     public int EvasionChance { get; set; }
     public bool IsBoss { get; set; }
     public bool IsElite { get; set; }
+    /// <summary>Mini-boss: a lair-dweller (floors 3-4) that pays a hoard on death.</summary>
+    public bool IsMiniBoss { get; set; }
 
     /// <summary>Status applied on hit (0 chance = never).</summary>
     public StatusKind? OnHitStatus { get; set; }

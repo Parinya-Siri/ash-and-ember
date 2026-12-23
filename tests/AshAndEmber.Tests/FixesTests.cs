@@ -8,7 +8,7 @@ namespace AshAndEmber.Tests;
 /// resume, plus playtest 2026-12-23 findings B1 (evade gate), B2 (equip by
 /// name), B4 (status-tick grammar), the UX polish items (again command,
 /// stairs-guard hint, death accounting, cursed-equip message) and the D-wave
-/// features (skirmisher rhythm, summoners, elder lairs, NG+ boons, sim bot).</summary>
+/// features (skirmisher rhythm, summoners, mini-boss lairs, NG+ boons, sim bot).</summary>
 public class FixesTests : IDisposable
 {
     private readonly string _tempDir;
@@ -463,7 +463,7 @@ public class FixesTests : IDisposable
         Assert.Equal(13, run.State.Player.Entity.Hp);
     }
 
-    // --- D-wave: skirmisher rhythm, summoners, elder lairs, NG+ boons, sim ---
+    // --- D-wave: skirmisher rhythm, summoners, mini-boss lairs, NG+ boons, sim ---
 
     [Fact]
     public void SkirmisherSlipsIntoShadowsOnARhythm()
@@ -552,5 +552,62 @@ public class FixesTests : IDisposable
         var lines = run.Execute("attack cantor"); // counter 2 would sing — but 4 enemies already
         Assert.DoesNotContain(lines, l => l.Text.Contains("sings"));
         Assert.Equal(4, run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies.Count);
+    }
+
+    [Fact]
+    public void LairsAppearOnFloorsThreeAndFourOnly()
+    {
+        var sawLair = false;
+        for (var seed = 1; seed <= 60; seed++)
+        {
+            // Floors 1-2 never host a lair.
+            foreach (var shallow in new[] { 1, 2 })
+            {
+                var map = GenerationSystem.Generate(shallow, new Rng(seed));
+                Assert.DoesNotContain(map.Rooms.Values, r => r.Content.Kind == RoomContentType.Lair);
+            }
+            // Floors 3-4: lairs appear (not every seed — Quiet Deep skips them),
+            // each holding exactly one mini-boss.
+            foreach (var deep in new[] { 3, 4 })
+            {
+                var map = GenerationSystem.Generate(deep, new Rng(seed));
+                foreach (var lair in map.Rooms.Values.Where(r => r.Content.Kind == RoomContentType.Lair))
+                {
+                    sawLair = true;
+                    Assert.Single(lair.Content.Enemies);
+                    Assert.True(lair.Content.Enemies[0].Def.IsMiniBoss);
+                    Assert.Contains("Lair", lair.Name);
+                }
+            }
+        }
+        Assert.True(sawLair, "no lair generated across 60 seeds — spawn rate is broken");
+    }
+
+    [Fact]
+    public void MiniBossesNeverAppearInRegularEncounters()
+    {
+        for (var seed = 1; seed <= 100; seed++)
+        {
+            var rng = new Rng(seed);
+            foreach (var def in EnemiesData.EncounterForFloor(3, rng))
+                Assert.False(def.IsMiniBoss, $"{def.Id} should only appear in lairs");
+            foreach (var def in EnemiesData.EncounterForFloor(4, rng))
+                Assert.False(def.IsMiniBoss, $"{def.Id} should only appear in lairs");
+        }
+    }
+
+    [Fact]
+    public void MiniBossHoardPaysOutOnDeath()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        // templateId "gravewarden" resolves to the real mini-boss def (IsMiniBoss).
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 5, atk: 0, name: "Warden", templateId: "gravewarden"));
+        var goldBefore = run.State.Gold;
+        var itemsBefore = run.State.Player.Inventory.Count;
+        for (var i = 0; i < 3 && run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies.Count > 0; i++)
+            run.Execute("attack warden");
+        // Floor 1 hoard: 12 + 1*4 = 16 gold, plus one floor-deeper item.
+        Assert.True(run.State.Gold - goldBefore >= 16, $"hoard missing: {run.State.Gold - goldBefore} gold");
+        Assert.True(run.State.Player.Inventory.Count >= itemsBefore + 1);
     }
 }
