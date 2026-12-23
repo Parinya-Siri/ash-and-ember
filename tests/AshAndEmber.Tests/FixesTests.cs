@@ -669,4 +669,28 @@ public class FixesTests : IDisposable
         Assert.Equal(plain.State.Player.Entity.BaseAttack + 2, run.State.Player.Entity.BaseAttack);
         Assert.Equal(plain.State.Player.Entity.BaseDefense + 1, run.State.Player.Entity.BaseDefense);
     }
+
+    // --- 777111 F-01 / b7f62e F-05: single article for The-named enemies ------
+
+    [Fact]
+    public void WithArticleKeepsExactlyOneArticle()
+    {
+        Assert.Equal("The Ashen King", RunController.WithArticle("The Ashen King"));
+        Assert.Equal("the Venom Stalker", RunController.WithArticle("Venom Stalker"));
+        Assert.Equal("The Venom Stalker", RunController.WithArticle("Venom Stalker", sentenceStart: true));
+    }
+
+    [Fact]
+    public void AshenKingCombatLogNeverDoublesTheArticle()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(run, EnemiesData.AshenKing);
+        var lines = run.Execute("attack 1");
+        Assert.Contains(lines, l => l.Text.Contains("You hit The Ashen King for"));
+        // The old bug printed "the The Ashen King" / "The The Ashen King" anywhere.
+        Assert.DoesNotContain(lines, l => l.Text.Contains("the The", StringComparison.OrdinalIgnoreCase));
+        // Let the King act once: its generic lines (hit/afflict/etc.) must stay single-article too.
+        var lines2 = run.Execute("defend");
+        Assert.DoesNotContain(lines2, l => l.Text.Contains("the The", StringComparison.OrdinalIgnoreCase));
+    }
 }

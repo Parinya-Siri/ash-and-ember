@@ -139,6 +139,15 @@ public sealed class RunController
         if (p.Entity.Hp > p.Entity.MaxHp) p.Entity.Hp = p.Entity.MaxHp;
     }
 
+    /// <summary>777111 F-01: render a name with exactly one leading article. Names that
+    /// already carry one ("The Ashen King") are used as-is instead of being doubled
+    /// ("the The Ashen King"). Pass <paramref name="sentenceStart"/> when the article
+    /// opens a sentence (capital "The").</summary>
+    public static string WithArticle(string name, bool sentenceStart = false)
+        => name.StartsWith("The ", StringComparison.OrdinalIgnoreCase)
+            ? name
+            : (sentenceStart ? "The " : "the ") + name;
+
     private Room CurrentRoom => State.Map.Room(State.CurrentRoomId);
 
     private List<EnemyInstance> LiveEnemies => CurrentRoom.Content.Enemies.Where(e => e.Entity.Alive).ToList();
@@ -791,7 +800,7 @@ public sealed class RunController
                 var last = _lastAttackTarget;
                 if (!last.Entity.Alive || !LiveEnemies.Contains(last))
                 {
-                    _log.Add(new Line($"The {last.Entity.Name} has fallen — nothing left to repeat.", LineKind.Warning));
+                    _log.Add(new Line($"{WithArticle(last.Entity.Name, true)} has fallen — nothing left to repeat.", LineKind.Warning));
                     return _log;
                 }
                 return PlayerAttack(last);
@@ -906,12 +915,12 @@ public sealed class RunController
         if (p.HasWeaponAffix(AffixKind.Cinders))
         {
             target.Entity.AddStatus(StatusKind.Burn, 1, 2);
-            _log.Add(new Line($"Cinders cling to the {target.Entity.Name}. (Burn applied.)", LineKind.Info));
+            _log.Add(new Line($"Cinders cling to {WithArticle(target.Entity.Name)}. (Burn applied.)", LineKind.Info));
         }
         else if (p.HasWeaponAffix(AffixKind.Venom))
         {
             target.Entity.AddStatus(StatusKind.Poison, 1, 2);
-            _log.Add(new Line($"Venom seeps into the {target.Entity.Name}. (Poison applied.)", LineKind.Info));
+            _log.Add(new Line($"Venom seeps into {WithArticle(target.Entity.Name)}. (Poison applied.)", LineKind.Info));
         }
     }
 
@@ -1027,7 +1036,7 @@ public sealed class RunController
                 if (landed && target!.Entity.Alive && ability.ApplyStatus is not null)
                 {
                     target.Entity.AddStatus(ability.ApplyStatus.Value, ability.StatusStacks, ability.StatusDuration);
-                    _log.Add(new Line($"The {target.Entity.Name} is afflicted. ({ability.ApplyStatus} x{ability.StatusStacks}, {ability.StatusDuration} turn(s))", LineKind.Info));
+                    _log.Add(new Line($"{WithArticle(target.Entity.Name, true)} is afflicted. ({ability.ApplyStatus} x{ability.StatusStacks}, {ability.StatusDuration} turn(s))", LineKind.Info));
                 }
                 if (landed && ability.BlockAmount > 0)
                 {
@@ -1250,17 +1259,17 @@ public sealed class RunController
     {
         if (result.Evaded)
         {
-            _log.Add(new Line($"Your {action} misses — the {target.Name} slips away!", LineKind.Info));
+            _log.Add(new Line($"Your {action} misses — {WithArticle(target.Name)} slips away!", LineKind.Info));
             return;
         }
         if (result.Veiled)
         {
-            _log.Add(new Line($"Your {action} passes through smoke. The {target.Name} was never there.", LineKind.Info));
+            _log.Add(new Line($"Your {action} passes through smoke. {WithArticle(target.Name, true)} was never there.", LineKind.Info));
             return;
         }
         var critText = result.Crit ? " CRITICAL!" : "";
         var blockText = result.BlockAbsorbed > 0 ? $" ({result.BlockAbsorbed} blocked)" : "";
-        _log.Add(new Line($"You hit the {target.Name} for {result.HpLost} damage{blockText}.{critText}",
+        _log.Add(new Line($"You hit {WithArticle(target.Name)} for {result.HpLost} damage{blockText}.{critText}",
             result.Crit ? LineKind.Reward : LineKind.Combat));
         if (attacker.IsPlayer && !target.IsPlayer)
         {
@@ -1278,7 +1287,7 @@ public sealed class RunController
         var goldMult = 1.0 + 0.05 * _meta.Rank(UpgradesData.Fortune.Id);
         var gold = (int)Math.Round(LootSystem.EnemyGold(State.Floor, _rng) * goldMult);
         State.Gold += gold;
-        _log.Add(new Line($"The {enemy.Entity.Name} falls! +{gold} gold.", LineKind.Reward));
+        _log.Add(new Line($"{WithArticle(enemy.Entity.Name, true)} falls! +{gold} gold.", LineKind.Reward));
 
         if (State.Player.HasWeaponAffix(AffixKind.Leech))
             CombatSystem.Heal(State.Player.Entity, 1);
@@ -1353,7 +1362,7 @@ public sealed class RunController
         var result = CombatSystem.ResolveHit(ally, target.Entity, 1.0, _rng);
         if (!result.Evaded && !result.Veiled)
         {
-            _log.Add(new Line($"Your skeleton rakes the {target.Entity.Name} for {result.HpLost}.", LineKind.Combat));
+            _log.Add(new Line($"Your skeleton rakes {WithArticle(target.Entity.Name)} for {result.HpLost}.", LineKind.Combat));
             HandleEnemyDeath(target);
         }
     }
@@ -1365,7 +1374,7 @@ public sealed class RunController
         if (e.HasStatus(StatusKind.Stun))
         {
             e.RemoveStatus(StatusKind.Stun);
-            _log.Add(new Line($"The {e.Name} is stunned and cannot act.", LineKind.Info));
+            _log.Add(new Line($"{WithArticle(e.Name, true)} is stunned and cannot act.", LineKind.Info));
             return;
         }
 
@@ -1379,7 +1388,7 @@ public sealed class RunController
                 {
                     var block = Math.Max(1, (int)Math.Round(e.EffectiveAttack * 0.8));
                     CombatSystem.GainBlock(e, block);
-                    _log.Add(new Line($"The {e.Name} raises a guard. (+{block} Block)", LineKind.Info));
+                    _log.Add(new Line($"{WithArticle(e.Name, true)} raises a guard. (+{block} Block)", LineKind.Info));
                 }
                 else EnemyStrike(ei, target, def.AttackMultiplier);
                 break;
@@ -1389,13 +1398,13 @@ public sealed class RunController
                 if (ei.AiCounter == 0 && opener is not null && target is not null)
                 {
                     target.AddStatus(opener.Value, def.OpenerStacks, def.OpenerDuration);
-                    _log.Add(new Line($"The {e.Name} mutates — you feel {opener.Value.ToString().ToLowerInvariant()} creep over you.", LineKind.Warning));
+                    _log.Add(new Line($"{WithArticle(e.Name, true)} mutates — you feel {opener.Value.ToString().ToLowerInvariant()} creep over you.", LineKind.Warning));
                 }
                 else if (!ei.UsedHeal && e.Hp < e.MaxHp * 0.4)
                 {
                     ei.UsedHeal = true;
                     var healed = CombatSystem.Heal(e, (int)Math.Round(e.MaxHp * 0.25));
-                    _log.Add(new Line($"The {e.Name} knits its wounds (+{healed} HP).", LineKind.Warning));
+                    _log.Add(new Line($"{WithArticle(e.Name, true)} knits its wounds (+{healed} HP).", LineKind.Warning));
                 }
                 else EnemyStrike(ei, target, def.AttackMultiplier);
                 break;
@@ -1411,7 +1420,7 @@ public sealed class RunController
                 if (ei.AiCounter % 3 == 2 && !e.HasStatus(StatusKind.Veil))
                 {
                     e.AddStatus(StatusKind.Veil, 1, 99);
-                    _log.Add(new Line($"The {e.Name} slips into the shadows. (Veil — your next strike will pass through.)", LineKind.Info));
+                    _log.Add(new Line($"{WithArticle(e.Name, true)} slips into the shadows. (Veil — your next strike will pass through.)", LineKind.Info));
                 }
                 else EnemyStrike(ei, target, def.AttackMultiplier);
                 break;
@@ -1427,7 +1436,7 @@ public sealed class RunController
                     var minion = EnemyInstance.Create(EnemiesData.Get(def.SummonId), State.Floor, State.NgPlus);
                     minion.Slot = NextSlot();
                     CurrentRoom.Content.Enemies.Add(minion);
-                    _log.Add(new Line($"The {e.Name} sings — a {minion.Entity.Name} crawls out of the dark to answer!", LineKind.Warning));
+                    _log.Add(new Line($"{WithArticle(e.Name, true)} sings — a {minion.Entity.Name} crawls out of the dark to answer!", LineKind.Warning));
                 }
                 else EnemyStrike(ei, target, def.AttackMultiplier);
                 break;
@@ -1455,20 +1464,20 @@ public sealed class RunController
         var def = ei.Def;
         if (result.Evaded)
         {
-            _log.Add(new Line($"The {ei.Entity.Name}'s attack misses you!", LineKind.Info));
+            _log.Add(new Line($"{WithArticle(ei.Entity.Name, true)}'s attack misses you!", LineKind.Info));
         }
         else if (result.Veiled)
         {
-            _log.Add(new Line($"The {ei.Entity.Name} strikes smoke.", LineKind.Info));
+            _log.Add(new Line($"{WithArticle(ei.Entity.Name, true)} strikes smoke.", LineKind.Info));
         }
         else
         {
             var blockText = result.BlockAbsorbed > 0 ? $" ({result.BlockAbsorbed} blocked)" : "";
             var critText = result.Crit ? " Critical!" : "";
             if (target.IsPlayer)
-                _log.Add(new Line($"The {ei.Entity.Name} hits you for {result.HpLost} damage{blockText}.{critText}", LineKind.Damage));
+                _log.Add(new Line($"{WithArticle(ei.Entity.Name, true)} hits you for {result.HpLost} damage{blockText}.{critText}", LineKind.Damage));
             else
-                _log.Add(new Line($"The {ei.Entity.Name} mauls your skeleton for {result.HpLost}.", LineKind.Damage));
+                _log.Add(new Line($"{WithArticle(ei.Entity.Name, true)} mauls your skeleton for {result.HpLost}.", LineKind.Damage));
 
             var onHit = def.OnHitStatus;
             if (!result.Evaded && onHit is not null && _rng.Chance(def.OnHitChance))
@@ -1479,7 +1488,7 @@ public sealed class RunController
         }
 
         if (target.IsPlayer && target.Hp <= 0)
-            EndRun(false, $"Slain by the {ei.Entity.Name} on floor {State.Floor}.");
+            EndRun(false, $"Slain by {WithArticle(ei.Entity.Name)} on floor {State.Floor}.");
         else if (!target.IsPlayer && target.Hp <= 0)
         {
             _log.Add(new Line($"Your skeleton collapses into dust.", LineKind.Warning));
