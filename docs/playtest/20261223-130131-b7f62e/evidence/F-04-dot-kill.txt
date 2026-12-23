@@ -1,0 +1,48 @@
+EVIDENCE — F-04: DoT-tick kill skips death rewards (run 1, seed 1006, F5 gauntlet fight 1, room (2,3) Hall of Cinders)
+Captured from live turn output T122-T123 (2026-12-23, agent b7f62e).
+
+Context before the killing blow:
+- Player: Ironclad, HP 39/60, ATK 16, DEF 6, CRIT 10%, gold 478.
+- Weapon: Serrated Dagger of Venom (+5 ATK, attacks apply Poison); Armor: Pilgrim's Robes of Venom (+1 DEF, +7 HP, attacks apply Poison).
+- Enemy: Venom Stalker, ~15 HP remaining (30 start, took 13 direct + 1 poison tick earlier).
+
+--- T122 (attack venom stalker) ---
+combat> You hit the Venom Stalker for 14 damage.
+Venom seeps into the Venom Stalker. (Poison applied.)
+The Venom Stalker slips into the shadows. (Veil - your next strike will pass through.)
+You suffer 1 poison damage.
+Venom Stalker suffers 1 poison damage.
+The room falls silent. Victory.
+
+NOTE: The Stalker's HP reached 0 on the poison tick ("Venom Stalker suffers 1 poison damage"
+during EndRound). Expected but ABSENT:
+  - "The Venom Stalker falls! +N gold."   (HandleEnemyDeath, RunController.cs:1281)
+  - gold added to State.Gold
+  - drop roll / drop message
+  - State.Kills++
+
+--- T123 (status + look — verification) ---
+> --- Ironclad (Floor 5, Combat round 34) ---
+HP: 38/60   Block: 0   Gold: 478
+ATK: 16   DEF: 6   CRIT: 10%
+Statuses: none
+Weapon: Serrated Dagger   Armor: Pilgrim's Robes   Trinket: Hex Charm
+Passive: Unshakeable: Defend grants +2 block.
+> Hall of Cinders (2,3)
+Heat rolls off the walls in waves. The corridor ahead is scrubbed clean of dust, as if by footsteps.
+Exits: west, east.
+
+Gold: 478 — identical to pre-kill value (478 after Matron kill +16 and lair ransack +32 at T118-T119).
+No "falls!" line, no drop, no kill credit. Combat ended anyway via the LiveEnemies.Count == 0
+victory check (RunController.cs:1627), masking the skipped HandleEnemyDeath.
+
+Root cause (code-verified): EndRound's DoT-death loop iterates LiveEnemies (RunController.cs:144
+filters .Where(e => e.Entity.Alive)), so its inner if (!enemy.Entity.Alive) (line 1570) can never
+be true; HandleEnemyDeath (1273-1308) — including the ONLY EndRun(true) boss-victory path (1306) —
+is never reached for DoT kills.
+
+Comparison — direct-hit kills this same run always paid (sample):
+  T31 Ghoul: "The Ghoul falls! +9 gold."
+  T68-70 Cinder Wraith (elite): "The Cinder Wraith falls! +13 gold." + Duskbow drop
+  T74-76 Grave-Warden (mini-boss): "falls! +11 gold" + "You ransack the lair: +24 gold — and a Leather Jerkin..."
+  T117-118 Ember Matron (mini-boss): "falls! +16 gold" + drop + "You ransack the lair: +32 gold — and a Widow's Axe..."
