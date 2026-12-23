@@ -64,6 +64,10 @@ public sealed class SimulationBot
         {
             var potion = p.Inventory.FirstOrDefault(i => i.Consumable is ConsumableKind.HealingPotion or ConsumableKind.GreaterHealing);
             if (potion is not null) return "use " + potion.Name.ToLowerInvariant();
+            // No potion? A Draught of Dew still beats eating full damage: Regen
+            // ticks chip the fight back. Finite stock, so no stalemate risk.
+            var dew = p.Inventory.FirstOrDefault(i => i.Consumable is ConsumableKind.RegenDraught);
+            if (dew is not null) return "use " + dew.Name.ToLowerInvariant();
         }
         if (hpPct < 0.35 && _healUses < HealBudget)
         {
@@ -132,6 +136,12 @@ public sealed class SimulationBot
         if (potion is not null && s.Gold >= potion.Value && potionsCarried < potionCap)
             return "buy " + (stock.IndexOf(potion) + 1);
 
+        // Chip-damage insurance when comfortable: one Draught of Dew, never two.
+        var dew = stock.FirstOrDefault(i => i.Consumable is ConsumableKind.RegenDraught);
+        var carryingDew = s.Player.Inventory.Any(i => i.Consumable is ConsumableKind.RegenDraught);
+        if (dew is not null && !carryingDew && s.Gold >= dew.Value + 30)
+            return "buy " + (stock.IndexOf(dew) + 1);
+
         // With spare gold, buy a gear upgrade strictly better than what we wear.
         if (s.Gold >= 70)
         {
@@ -179,7 +189,13 @@ public sealed class SimulationBot
         return null;
     }
 
-    private static int ItemScore(Item item)
+    private static int ItemScore(Item item) => Score(item, applyCursePenalty: true);
+
+    /// <summary>Stats only — what the item is worth before the curse discount.
+    /// Used to judge an idol's revealed offering.</summary>
+    private static int RawScore(Item item) => Score(item, applyCursePenalty: false);
+
+    private static int Score(Item item, bool applyCursePenalty)
     {
         var score = 0;
         if (item.Mods.TryGetValue(StatMod.Attack, out var atk)) score += atk * 3;
@@ -187,7 +203,7 @@ public sealed class SimulationBot
         if (item.Mods.TryGetValue(StatMod.MaxHp, out var hp)) score += hp;
         if (item.Mods.TryGetValue(StatMod.CritChance, out var crit)) score += crit;
         if (item.Affix is AffixKind.Cinders or AffixKind.Venom or AffixKind.Leech or AffixKind.Aegis) score += 4;
-        if (item.Cursed) score -= 12;
+        if (item.Cursed && applyCursePenalty) score -= 12;
         return score;
     }
 
@@ -209,7 +225,22 @@ public sealed class SimulationBot
                 choice = s.Gold >= 25 ? "choice 1" : "choice " + shrine.Choices.Count;
                 break;
             case "idol":
-                choice = "choice 2"; // smash for gold; bot avoids cursed gear
+                // The idol reveals its offering (C10). Take it only when the raw
+                // stats clearly beat the status quo and we are healthy enough to
+                // absorb the drawback; otherwise smash for the guaranteed gold.
+                choice = "choice 2";
+                var offer = s.Map.Room(s.CurrentRoomId).Content.ShrineOffer;
+                if (offer is not null && hpPct >= 0.65 && RawScore(offer) >= 10)
+                {
+                    var slot = offer.Kind switch
+                    {
+                        ItemKind.Weapon => s.Player.Weapon,
+                        ItemKind.Armor => s.Player.Armor,
+                        _ => s.Player.Trinket,
+                    };
+                    if (slot is null || RawScore(offer) > RawScore(slot) + 6)
+                        choice = "choice 1";
+                }
                 break;
             case "nameless":
                 choice = "choice 2"; // small safe heal
@@ -259,6 +290,10 @@ public sealed class SimulationBot
         {
             var potion = p.Inventory.FirstOrDefault(i => i.Consumable is ConsumableKind.HealingPotion or ConsumableKind.GreaterHealing);
             if (potion is not null) return "use " + potion.Name.ToLowerInvariant();
+            // No potion: a Draught of Dew out of combat persists into the next
+            // fight — free chip-damage insurance while walking the map.
+            var dew = p.Inventory.FirstOrDefault(i => i.Consumable is ConsumableKind.RegenDraught);
+            if (dew is not null) return "use " + dew.Name.ToLowerInvariant();
         }
         // Rest is once per room; resting again would just repeat the refusal.
         if (hpPct < 0.45 && noLiveEnemies && s.RestedRoomKey != $"{s.Floor}:{room.Id}") return "rest";
@@ -342,7 +377,7 @@ public sealed class SimulationReport
 /// <summary>Runs the bot N times against the real game engine and aggregates results.</summary>
 public static class SimulationRunner
 {
-    public static SimulationReport RunMany(int runCount, MetaState meta, int startSeed = 1, int maxCommands = 4000)
+    public static SimulationReport RunMany(int runCount, MetaState meta, int startSeed = 1, int maxCommands = 4000, int startFloor = 1)
     {
         var report = new SimulationReport { Runs = runCount };
         var floorSum = 0;
@@ -352,7 +387,7 @@ public static class SimulationRunner
         {
             var m = SaveSystem.Clone(meta);
             m.NextSeed = startSeed + i;
-            var run = new RunController(m, m.NextSeed, 1);
+            var run = new RunController(m, m.NextSeed, startFloor);
             var bot = new SimulationBot(run);
 
             var commands = 0;

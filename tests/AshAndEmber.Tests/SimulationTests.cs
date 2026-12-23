@@ -79,4 +79,62 @@ public class SimulationTests
             Assert.All(report.Results, r => Assert.True(r.CommandsIssued < 4000));
         }
     }
+
+    [Fact]
+    public void DeepStartSimulationsComplete()
+    {
+        // Players who unlock `enter 2` / `enter 3` start deep; the bot must cope.
+        foreach (var startFloor in new[] { 2, 3 })
+        {
+            var report = SimulationRunner.RunMany(20, new MetaState(), startSeed: 4000, startFloor: startFloor);
+            _output.WriteLine(SimulationRunner.FormatReport(report, $"Deep start (floor {startFloor}):"));
+            Assert.All(report.Results, r => Assert.True(r.CommandsIssued < 4000, "run hit the command cap — possible bot deadlock"));
+            Assert.All(report.Results, r => Assert.True(r.FloorReached >= startFloor));
+        }
+    }
+
+    [Fact]
+    public void BotTakesOnlyStrongIdolOfferings()
+    {
+        // The idol reveals its offering; the bot takes clearly-good curses and
+        // smashes the rest.
+        var crown = new Item
+        {
+            Name = "Martyr's Crown", Kind = ItemKind.Trinket, Cursed = true,
+            Mods = { [StatMod.Attack] = 3, [StatMod.CritChance] = 8, [StatMod.MaxHp] = -4 }, // raw 13
+        };
+        var whisper = new Item
+        {
+            Name = "Gravewhisper", Kind = ItemKind.Trinket, Cursed = true,
+            Mods = { [StatMod.Attack] = 3, [StatMod.MaxHp] = -6 }, // raw 3
+        };
+
+        string DecideWith(Item offer, int hp)
+        {
+            var run = TestHelpers.NewRun("ironclad", seed: 42);
+            var room = run.State.Map.Room(run.State.CurrentRoomId);
+            room.Content.Kind = RoomContentType.Shrine;
+            room.Content.ShrineId = "idol";
+            room.Content.ShrineOffer = offer;
+            run.State.Player.Entity.Hp = hp;
+            run.State.Context = RunContext.Shrine;
+            return new SimulationBot(run).NextCommand();
+        }
+
+        Assert.Equal("choice 1", DecideWith(crown, hp: 34)); // strong, healthy → take
+        Assert.Equal("choice 2", DecideWith(whisper, hp: 34)); // weak → smash for gold
+        Assert.Equal("choice 2", DecideWith(crown, hp: 10)); // strong but hurting → smash
+    }
+
+    [Fact]
+    public void BotFallsBackToDewWhenOutOfPotions()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        // Strip the starting potion so the dew fallback is what fires.
+        run.State.Player.Inventory.RemoveAll(i => i.Consumable is ConsumableKind.HealingPotion or ConsumableKind.GreaterHealing);
+        run.State.Player.Inventory.Add(ItemsData.DraughtOfDew());
+        run.State.Player.Entity.Hp = 10; // below the 45% emergency line
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Drips"));
+        Assert.Equal("use draught of dew", new SimulationBot(run).NextCommand());
+    }
 }
