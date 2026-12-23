@@ -81,10 +81,11 @@ public sealed class SimulationBot
             }
         }
 
-        // Kill a wounded enemy if we can reach it (index-targeting avoids same-name ambiguity).
+        // Kill a wounded enemy if we can reach it (stable-slot targeting avoids
+        // same-name ambiguity and renumbering after kills).
         var weakest = enemies.OrderBy(x => x.Entity.Hp).First();
         if (weakest.Entity.Hp <= e.EffectiveAttack)
-            return "attack " + (enemies.IndexOf(weakest) + 1);
+            return "attack " + weakest.Slot;
 
         // Class-specific offense. Every branch below makes progress (attacks or
         // guaranteed-affordable abilities), so combat can never deadlock.
@@ -419,6 +420,84 @@ public static class SimulationRunner
         report.AvgFloor = runCount == 0 ? 0 : (double)floorSum / runCount;
         report.AvgEmbers = runCount == 0 ? 0 : (double)emberSum / runCount;
         return report;
+    }
+
+    /// <summary>Buys affordable ranks in priority order until nothing is
+    /// affordable. The focused-player policy used by the progression arc.</summary>
+    public static void SpendPolicy(MetaState meta)
+    {
+        var priority = new[] { "might", "vigor", "ward", "fortune", "alchemy" };
+        var bought = true;
+        while (bought)
+        {
+            bought = false;
+            foreach (var id in priority)
+            {
+                var upgrade = UpgradesData.Get(id);
+                if (upgrade is not null && ProgressionSystem.CanBuyUpgrade(upgrade, meta))
+                {
+                    ProgressionSystem.BuyUpgrade(upgrade, meta);
+                    bought = true;
+                }
+            }
+        }
+    }
+
+    public sealed class ProgressionResult
+    {
+        public int? FirstWinRun { get; set; }
+        public int RunsPlayed { get; set; }
+        public List<string> Log { get; set; } = new();
+    }
+
+    /// <summary>Plays the meta-progression arc from a fresh meta: run after run,
+    /// banking Embers and spending them between runs, until the first boss kill
+    /// or the run cap. Unlike <see cref="RunMany"/>, the meta is NOT frozen —
+    /// this measures the ~15-run arc, not a snapshot win rate.</summary>
+    public static ProgressionResult RunProgression(int maxRuns = 60, int startSeed = 10000)
+    {
+        var meta = new MetaState();
+        var result = new ProgressionResult();
+        for (var runNum = 1; runNum <= maxRuns; runNum++)
+        {
+            var run = new RunController(meta, startSeed + runNum, 1);
+            var bot = new SimulationBot(run);
+            var guard = 0;
+            while (!run.State.RunOver && guard++ < 4000) bot.Step();
+
+            var embers = ProgressionSystem.ComputeEmbers(run.State, meta);
+            meta.Embers += embers;
+            meta.Stats.BestDepth = Math.Max(meta.Stats.BestDepth, run.State.Floor);
+            meta.Stats.Runs++;
+
+            if (runNum <= 10 || runNum % 5 == 0 || run.State.Victory)
+            {
+                result.Log.Add($"run {runNum,2}: floor {run.State.Floor}, +{embers} embers " +
+                    $"(total {meta.Embers}), upgrades: " +
+                    string.Join(" ", meta.UpgradeRanks.Where(kv => kv.Value > 0).Select(kv => $"{kv.Key}{kv.Value}")) +
+                    (run.State.Victory ? "  *** VICTORY ***" : ""));
+            }
+
+            result.RunsPlayed = runNum;
+            if (run.State.Victory)
+            {
+                result.FirstWinRun = runNum;
+                break;
+            }
+            SpendPolicy(meta);
+        }
+        return result;
+    }
+
+    public static string FormatProgression(ProgressionResult result, string title = "")
+    {
+        var sb = new System.Text.StringBuilder();
+        if (title.Length > 0) sb.AppendLine(title);
+        foreach (var line in result.Log) sb.AppendLine(line);
+        sb.AppendLine(result.FirstWinRun is null
+            ? $"No boss kill within {result.RunsPlayed} runs."
+            : $"First boss kill: run {result.FirstWinRun.Value} (of {result.RunsPlayed} played).");
+        return sb.ToString();
     }
 
     public static string FormatReport(SimulationReport report, string title = "")

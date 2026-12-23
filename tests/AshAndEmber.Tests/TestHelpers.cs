@@ -19,8 +19,12 @@ public static class TestHelpers
     {
         var room = run.State.Map.Room(run.State.CurrentRoomId);
         room.Content.Enemies.Clear();
-        foreach (var def in enemies)
-            room.Content.Enemies.Add(EnemyInstance.Create(def, run.State.Floor));
+        for (var i = 0; i < enemies.Length; i++)
+        {
+            var instance = EnemyInstance.Create(enemies[i], run.State.Floor);
+            instance.Slot = i + 1; // mirror GenerationSystem.AssignSlots
+            room.Content.Enemies.Add(instance);
+        }
         run.State.Context = RunContext.Combat;
         run.State.Combat = new CombatState();
         return run;

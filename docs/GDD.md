@@ -139,12 +139,14 @@ floor-5 gauntlet (floor-4 monsters → loot → floor-5 monsters → King):
 
 | Runs | What happens |
 |---|---|
-| 1–6 | Die on floor 3. ~20–27 Embers/run; 1–2 ranks bought per run. |
-| 7–11 | Floor 5 becomes reachable; deaths in the gauntlet. Income ~30–42/run. |
-| **12** | **First boss kill.** +197 Embers (victory bonus). |
+| 1–6 | Die on floors 3–4. ~32–52 Embers/run; 1–2 ranks bought per run. |
+| 7–13 | Floor 5 becomes reachable; deaths in the gauntlet. Income ~51–68/run. |
+| **14** | **First boss kill** (measured 2026-12-23, post-tuning Ember payout). |
 
 The bot plays conservatively; a human should land near run 12–15.
-Test: `ProgressionArcTests.FocusedPlayerBeatsBossInAboutFifteenRuns` (bounds 10–30).
+Tests: `ProgressionArcTests.FocusedPlayerBeatsBossInAboutFifteenRuns` (bounds 10–30) and
+`SimulationTests.ProgressionSimulationFirstKillInTargetWindow` (bounds 12–15, via
+`--simulate-progression`).
 
 ## 11. Saves
 
@@ -163,9 +165,11 @@ folder and the in-memory meta, so progress cannot resurrect on the next save.
   avg floor ~3, King engaged 0% of runs), endgame meta (win rate ~78–89%),
   all-class progress scans, deep-start coverage (`startFloor` 2–3), deadlock
   detection (command cap).
-- **CLI:** `ashandember --simulate N` runs the bot against your saved progress;
-  `--quiet` (`-q`) suppresses banner/resume-prompt chrome for scripted pipe-play
-  sessions (stdin protocol unchanged — the resume answer is still consumed).
+- **CLI:** `ashandember --simulate N` runs the bot against your saved progress
+  (meta frozen — a snapshot, not progression); `ashandember --simulate-progression
+  [maxRuns]` plays the fresh-meta arc with Ember spending between runs; `--quiet`
+  (`-q`) suppresses banner/resume-prompt chrome for scripted pipe-play sessions
+  (stdin protocol unchanged — the resume answer is still consumed).
 
 ## 13. NG+
 

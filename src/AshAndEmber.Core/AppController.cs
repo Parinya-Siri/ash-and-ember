@@ -316,7 +316,9 @@ public sealed class AppController
         Meta.Stats.TotalKills += state.Kills;
         var classKey = state.Player.ClassId;
         Meta.Stats.RunsByClass[classKey] = Meta.Stats.RunsByClass.GetValueOrDefault(classKey, 0) + 1;
-        if (state.Floor >= 5) Meta.Stats.BossAttempts++;
+        // A boss attempt means actually fighting the King (damage dealt or
+        // victory), not merely reaching floor 5 and dying in the gauntlet.
+        if (state.DamageToBoss > 0) Meta.Stats.BossAttempts++;
         if (state.Victory)
         {
             Meta.Stats.Wins++;
@@ -332,7 +334,7 @@ public sealed class AppController
         {
             new Line("", LineKind.Normal),
             new Line("=== THE ACCOUNTING ===", LineKind.Info),
-            new Line($"Floor reached: {state.Floor}   Kills: {state.Kills}   Turns: {state.Turns}   Gold: {state.Gold}", LineKind.Normal),
+            new Line($"Floor reached: {state.Floor}   Kills: {state.Kills}   Combat rounds: {state.Turns}   Gold: {state.Gold}", LineKind.Normal),
         };
         // Restate how the run ended: in pipe-play the killing blow scrolls away
         // fast, and the accounting is what the player remembers by.

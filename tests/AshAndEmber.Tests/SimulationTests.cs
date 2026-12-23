@@ -28,6 +28,17 @@ public class SimulationTests
     }
 
     [Fact]
+    public void ProgressionSimulationFirstKillInTargetWindow()
+    {
+        // --simulate-progression must measure the arc the GDD promises:
+        // first boss kill around run 12-15 with Ember spending between runs.
+        var result = SimulationRunner.RunProgression(60);
+        _output.WriteLine(SimulationRunner.FormatProgression(result));
+        Assert.NotNull(result.FirstWinRun);
+        Assert.InRange(result.FirstWinRun!.Value, 12, 15);
+    }
+
+    [Fact]
     public void RunsCompleteWithoutHanging()
     {
         var report = SimulationRunner.RunMany(25, new MetaState(), startSeed: 500);

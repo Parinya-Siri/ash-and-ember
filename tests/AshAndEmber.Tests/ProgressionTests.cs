@@ -10,18 +10,18 @@ public class ProgressionTests
     {
         var meta = new MetaState();
         var run = new RunState { Floor = 3, Kills = 10, DamageToBoss = 0, Victory = false };
-        // 5*3 + 10 + 0 = 25
-        Assert.Equal(25, ProgressionSystem.ComputeEmbers(run, meta));
+        // (7*3 + 10 + 0) * 1.3 = 40.3 → 40
+        Assert.Equal(40, ProgressionSystem.ComputeEmbers(run, meta));
 
         run.Floor = 5;
         run.Kills = 20;
         run.DamageToBoss = 100;
-        // 5*5 + 20 + 10 = 55
-        Assert.Equal(55, ProgressionSystem.ComputeEmbers(run, meta));
+        // (7*5 + 20 + 10) * 1.3 = 84.5 → 84 (Math.Round banker's rounding)
+        Assert.Equal(84, ProgressionSystem.ComputeEmbers(run, meta));
 
         run.Victory = true;
-        // +150 victory bonus → 205
-        Assert.Equal(205, ProgressionSystem.ComputeEmbers(run, meta));
+        // +150 victory bonus → (215) * 1.3 = 279.5 → 280
+        Assert.Equal(280, ProgressionSystem.ComputeEmbers(run, meta));
     }
 
     [Fact]
@@ -30,8 +30,8 @@ public class ProgressionTests
         var meta = new MetaState();
         meta.UpgradeRanks[UpgradesData.Attunement.Id] = 2; // +20%
         var run = new RunState { Floor = 3, Kills = 10 };
-        // 25 * 1.2 = 30
-        Assert.Equal(30, ProgressionSystem.ComputeEmbers(run, meta));
+        // (7*3 + 10) * 1.2 (attunement) * 1.3 = 48.36 → 48
+        Assert.Equal(48, ProgressionSystem.ComputeEmbers(run, meta));
     }
 
     [Fact]

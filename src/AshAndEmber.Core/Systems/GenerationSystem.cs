@@ -225,7 +225,17 @@ public static class GenerationSystem
             }
         }
 
+        AssignSlots(map);
         return map;
+    }
+
+    /// <summary>Give each room's enemies stable combat slots (1-based, in spawn
+    /// order) so numeric targeting survives other enemies dying.</summary>
+    private static void AssignSlots(FloorMap map)
+    {
+        foreach (var room in map.Rooms.Values)
+            for (var i = 0; i < room.Content.Enemies.Count; i++)
+                room.Content.Enemies[i].Slot = i + 1;
     }
 
     private static FloorMap GenerateBossFloor(int floor, Rng rng, int ngPlus)
@@ -297,6 +307,7 @@ public static class GenerationSystem
         // The boss.
         map.Rooms[$"{startCol + 4},{row}"].Content.Enemies.Add(EnemyInstance.Create(EnemiesData.AshenKing, 5, ngPlus));
 
+        AssignSlots(map);
         return map;
     }
 

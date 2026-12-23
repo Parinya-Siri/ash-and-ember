@@ -52,6 +52,9 @@ public sealed class EnemyInstance
     public int SummonsUsed { get; set; }
     public double DamageMultiplier { get; set; } = 1.0;
     public bool IsElite { get; set; }
+    /// <summary>Stable combat number for this room's fight (1-based). Never
+    /// renumbered when another enemy dies — assigned at spawn.</summary>
+    public int Slot { get; set; }
 
     public static EnemyInstance Create(EnemyDef def, int floor, int ngPlus = 0, double hpBonus = 1.0, double atkBonus = 1.0)
     {

@@ -12,6 +12,23 @@ public static class Program
         var quiet = QuietRequested(args); // --quiet: scripted-session chrome suppression (see helper)
         SaveSystem.MigrateLegacySaves(); // one-time copy from the pre-rename %APPDATA%\AshenDepths
 
+        // Progression simulation: ashandember --simulate-progression [maxRuns]
+        // Fresh meta, Embers banked and spent between runs — measures the
+        // ~15-run arc, unlike --simulate which freezes your saved meta.
+        if (args.Length >= 1 && args[0].Equals("--simulate-progression", StringComparison.OrdinalIgnoreCase))
+        {
+            var maxRuns = 60;
+            if (args.Length >= 2 && (!int.TryParse(args[1], out maxRuns) || maxRuns < 1))
+            {
+                Console.Error.WriteLine("Usage: ashandember --simulate-progression [maxRuns]");
+                return 1;
+            }
+            Console.WriteLine("Simulating the progression arc from a fresh meta (bot spends Embers between runs)...");
+            var result = SimulationRunner.RunProgression(maxRuns);
+            Console.WriteLine(SimulationRunner.FormatProgression(result, "=== PROGRESSION SIMULATION ==="));
+            return 0;
+        }
+
         // Balance simulation mode: ashandember --simulate 300
         if (args.Length >= 2 && args[0].Equals("--simulate", StringComparison.OrdinalIgnoreCase))
         {

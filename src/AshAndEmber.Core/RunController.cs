@@ -445,7 +445,11 @@ public sealed class RunController
             // NOTE: do not overwrite Content.Kind — an ambush adds enemies but
             // must not erase the room's identity (stairs, shrine, merchant...).
             foreach (var def in EnemiesData.EncounterForFloor(State.Floor, _rng))
-                CurrentRoom.Content.Enemies.Add(EnemyInstance.Create(def, State.Floor, State.NgPlus));
+            {
+                var ambush = EnemyInstance.Create(def, State.Floor, State.NgPlus);
+                ambush.Slot = NextSlot();
+                CurrentRoom.Content.Enemies.Add(ambush);
+            }
             StartCombat();
         }
         return _log;
@@ -514,8 +518,10 @@ public sealed class RunController
         {
             State.Player.BaseHp += 2;
             RecalculateStats(State);
-            CombatSystem.Heal(State.Player.Entity, 2);
-            _log.Add(new Line("The words settle into your bones. +2 max HP.", LineKind.Reward));
+            var healed = CombatSystem.Heal(State.Player.Entity, 2);
+            _log.Add(new Line(healed > 0
+                ? $"The words settle into your bones. +2 max HP, restored {healed} HP."
+                : "The words settle into your bones. +2 max HP.", LineKind.Reward));
         }
         return _log;
     }
@@ -734,14 +740,13 @@ public sealed class RunController
     private List<Line> CombatantLines()
     {
         var lines = new List<Line>();
-        var enemies = LiveEnemies;
-        for (var i = 0; i < enemies.Count; i++)
+        var enemies = LiveEnemies.OrderBy(e => e.Slot).ToList();
+        foreach (var enemy in enemies)
         {
-            var enemy = enemies[i];
             // Enemy statuses are shown too: a Veil on an enemy means your next
             // strike will pass through it, and that must be visible to plan around.
             var statuses = enemy.Entity.StatusSummary();
-            lines.Add(new Line($"  [{i + 1}] {enemy.Entity.Name} — {enemy.Entity.Hp}/{enemy.Entity.MaxHp} HP" +
+            lines.Add(new Line($"  [{enemy.Slot}] {enemy.Entity.Name} — {enemy.Entity.Hp}/{enemy.Entity.MaxHp} HP" +
                 (enemy.IsElite ? " [ELITE]" : "") +
                 (statuses != "none" ? $" [{statuses}]" : "") +
                 $". {enemy.Def.Description}", LineKind.Combat));
@@ -1217,13 +1222,19 @@ public sealed class RunController
         return _log;
     }
 
+    /// <summary>Next free combat slot in the current room (max live slot + 1).</summary>
+    private int NextSlot() => CurrentRoom.Content.Enemies.Count == 0
+        ? 1
+        : CurrentRoom.Content.Enemies.Max(e => e.Slot) + 1;
+
     private EnemyInstance? ResolveEnemyTarget(List<EnemyInstance> enemies, string arg)
     {
         // No target: finish the wounded one first.
         if (string.IsNullOrWhiteSpace(arg)) return enemies.OrderBy(e => e.Entity.Hp).First();
-        // Numeric targeting: "attack 2" hits the second listed enemy.
-        if (int.TryParse(arg, out var index) && index >= 1 && index <= enemies.Count)
-            return enemies[index - 1];
+        // Numeric targeting: "attack 2" hits the enemy wearing stable slot 2,
+        // which survives other enemies dying (slots are never renumbered).
+        if (int.TryParse(arg, out var slot))
+            return enemies.FirstOrDefault(e => e.Slot == slot);
         var matches = enemies.Where(e => e.Entity.Name.ToLowerInvariant().Contains(arg)).ToList();
         if (matches.Count == 1) return matches[0];
         if (matches.Count > 1)
@@ -1414,6 +1425,7 @@ public sealed class RunController
                 {
                     ei.SummonsUsed++;
                     var minion = EnemyInstance.Create(EnemiesData.Get(def.SummonId), State.Floor, State.NgPlus);
+                    minion.Slot = NextSlot();
                     CurrentRoom.Content.Enemies.Add(minion);
                     _log.Add(new Line($"The {e.Name} sings — a {minion.Entity.Name} crawls out of the dark to answer!", LineKind.Warning));
                 }
@@ -1586,7 +1598,11 @@ public sealed class RunController
                 State.Combat.Phase2Done = true;
                 _log.Add(new Line("The Ashen King ROARS. Ash thralls claw their way out of the floor!", LineKind.Warning));
                 for (var i = 0; i < 2; i++)
-                    CurrentRoom.Content.Enemies.Add(EnemyInstance.Create(EnemiesData.Get("ashenthral"), 5, State.NgPlus));
+                {
+                    var thrall = EnemyInstance.Create(EnemiesData.Get("ashenthral"), 5, State.NgPlus);
+                    thrall.Slot = NextSlot();
+                    CurrentRoom.Content.Enemies.Add(thrall);
+                }
                 boss.Entity.AddStatus(StatusKind.Enrage, 1, 99);
             }
             else if (hpPct <= 0.3 && !State.Combat.Phase3Done)
@@ -1659,6 +1675,7 @@ public sealed class RunController
             lines.Add(new Line($"  [{i + 1}] {item.Name} — {item.ShortSummary()} — {item.Value} gold", LineKind.Normal));
         }
         lines.Add(new Line($"Your gold: {State.Gold}. BUY <n>, SELL <n>, LEAVE.", LineKind.Info));
+        lines.Add(new Line("Stock re-numbers after each purchase — LOOK before batching BUYs.", LineKind.Info));
         return lines;
     }
 
@@ -1865,8 +1882,10 @@ public sealed class RunController
                     {
                         p.BaseHp += 6;
                         RecalculateStats(State);
-                        CombatSystem.Heal(p.Entity, 6);
-                        _log.Add(new Line("Warmth floods through you. +6 max HP.", LineKind.Reward));
+                        var healed = CombatSystem.Heal(p.Entity, 6);
+                        _log.Add(new Line(healed > 0
+                            ? $"Warmth floods through you. +6 max HP, restored {healed} HP."
+                            : "Warmth floods through you. +6 max HP.", LineKind.Reward));
                     }
                     else
                     {
@@ -2031,7 +2050,7 @@ public sealed class RunController
         var cls = p.Class;
         var lines = new List<Line>
         {
-            new Line($"--- {cls.Name} (Floor {State.Floor}, Turn {State.Turns}) ---", LineKind.Info),
+            new Line($"--- {cls.Name} (Floor {State.Floor}, Combat round {State.Turns}) ---", LineKind.Info),
             new Line($"HP: {e.Hp}/{e.MaxHp}   Block: {e.Block}   Gold: {State.Gold}", e.Hp < e.MaxHp * 0.35 ? LineKind.Warning : LineKind.Normal),
             new Line($"ATK: {e.BaseAttack}   DEF: {e.BaseDefense}   CRIT: {e.CritChance}%", LineKind.Normal),
         };
@@ -2107,7 +2126,7 @@ public sealed class RunController
             lines.Add(new Line(rowStr.TrimEnd(), LineKind.Normal));
         }
         lines.Add(new Line("  " + string.Join(" ", Enumerable.Range(minCol, maxCol - minCol + 1)), LineKind.Normal));
-        lines.Add(new Line("@ you   # room   > stairs   $ merchant   + shrine   ~ lore   ! chest   * loot   X monsters   M lair   ? unexplored", LineKind.Normal));
+        lines.Add(new Line("@ you   # room   > stairs   $ merchant   + shrine   ~ lore   ! chest   * loot   X monsters   M lair   ? unexplored   . no room", LineKind.Normal));
         return lines;
     }
 
@@ -2207,6 +2226,7 @@ public sealed class RunController
             case RunContext.Shop:
                 lines.Add(new Line("Shop commands:", LineKind.Info));
                 lines.Add(new Line("  BUY <n> / SELL <n> / LEAVE / LOOK", LineKind.Normal));
+                lines.Add(new Line("  (Stock re-numbers after each purchase — LOOK before batching BUYs.)", LineKind.Normal));
                 break;
             case RunContext.Shrine:
                 lines.Add(new Line("Shrine commands:", LineKind.Info));

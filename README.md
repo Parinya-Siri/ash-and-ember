@@ -27,6 +27,9 @@ dotnet test
 # simulate 300 bot runs with your current Sanctum progress (balance tuning tool)
 dotnet run --project src/AshAndEmber.Cli -- --simulate 300
 
+# simulate the full progression arc from a fresh meta (Embers spent between runs)
+dotnet run --project src/AshAndEmber.Cli -- --simulate-progression 60
+
 # scripted/pipe-play session: suppress banner + resume-prompt chrome (--quiet / -q)
 dotnet run --project src/AshAndEmber.Cli -- --quiet
 ```

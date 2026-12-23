@@ -11,11 +11,11 @@ public static class ProgressionSystem
     {
         // Depth pays a little more than before: a run that fights its way down
         // should visibly fund the next one, not drip-feed a single rank.
-        var baseEmbers = 5 * run.Floor + run.Kills + run.DamageToBoss / 10;
+        var baseEmbers = 7 * run.Floor + run.Kills + run.DamageToBoss / 10;
         if (run.Victory) baseEmbers += 150;
         var attunement = 1.0 + 0.10 * meta.Rank(UpgradesData.Attunement.Id);
         var ngPlus = 1.0 + 0.25 * run.NgPlus; // deeper cycles pay more for harder fights
-        return Math.Max(1, (int)Math.Round(baseEmbers * attunement * ngPlus));
+        return Math.Max(1, (int)Math.Round(baseEmbers * attunement * ngPlus * 1.3));
     }
 
     public static bool CanBuyUpgrade(UpgradeDef upgrade, MetaState meta)
