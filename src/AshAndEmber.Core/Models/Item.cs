@@ -13,20 +13,6 @@ public sealed class Item
     public ConsumableKind? Consumable { get; set; }
     public int Power { get; set; }
 
-    public Item Clone() => new()
-    {
-        Name = Name,
-        Description = Description,
-        Kind = Kind,
-        Rarity = Rarity,
-        Value = Value,
-        Cursed = Cursed,
-        Mods = new Dictionary<StatMod, int>(Mods),
-        Affix = Affix,
-        Consumable = Consumable,
-        Power = Power,
-    };
-
     public string ShortSummary()
     {
         var parts = new List<string>();

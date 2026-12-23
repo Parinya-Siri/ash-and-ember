@@ -107,7 +107,8 @@ public static class LootSystem
             ItemsData.Curseling(),
             rng.Chance(60) ? ItemsData.TeleportScroll() : ItemsData.StrengthElixir(),
         };
-        // Mark merchant gear so prices can be applied uniformly.
+        // Price floor: every merchant item is worth at least 15 gold, so even
+        // the cheapest stock sells for 7+ and nothing rings the register at 0.
         foreach (var item in stock) item.Value = Math.Max(15, item.Value);
         return stock;
     }

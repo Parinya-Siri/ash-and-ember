@@ -23,7 +23,7 @@ public static class ItemsData
 
     public static readonly string[] CursedNames =
     {
-        "Gravewhistper", "Bloodiron Edge", "Thornmail Cuirass", "Leaching Band", "Martyr's Crown",
+        "Gravewhisper", "Bloodiron Edge", "Thornmail Cuirass", "Leaching Band", "Martyr's Crown",
     };
 
     public static Item MakeWeapon(string name, int attack, Rarity rarity = Rarity.Common, AffixKind affix = AffixKind.None, int value = 0) => new()
@@ -122,7 +122,7 @@ public static class ItemsData
         var pick = rng.NextInt(0, CursedNames.Length - 1);
         Item item = pick switch
         {
-            0 => MakeTrinket("Gravewhistper",
+            0 => MakeTrinket("Gravewhisper",
                 new Dictionary<StatMod, int> { [StatMod.Attack] = 4, [StatMod.MaxHp] = -6 },
                 Rarity.Cursed, value: 40),
             1 => MakeWeapon("Bloodiron Edge", 3, Rarity.Cursed, value: 40).Also(it => it.Mods[StatMod.Defense] = -1),

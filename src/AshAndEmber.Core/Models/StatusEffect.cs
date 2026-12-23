@@ -16,6 +16,4 @@ public sealed class StatusEffect
         Stacks = stacks;
         Duration = duration;
     }
-
-    public StatusEffect Clone() => new(Kind, Stacks, Duration);
 }

@@ -1942,7 +1942,7 @@ public sealed class RunController
             lines.Add(new Line(rowStr.TrimEnd(), LineKind.Normal));
         }
         lines.Add(new Line("  " + string.Join(" ", Enumerable.Range(minCol, maxCol - minCol + 1)), LineKind.Normal));
-        lines.Add(new Line("@ you   # room   > stairs   $ merchant   + shrine   ~ lore   ! chest   X monsters   ? unexplored", LineKind.Normal));
+        lines.Add(new Line("@ you   # room   > stairs   $ merchant   + shrine   ~ lore   ! chest   * loot   X monsters   ? unexplored", LineKind.Normal));
         return lines;
     }
 

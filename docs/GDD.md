@@ -96,11 +96,11 @@ feeling stronger than the last — and every class should feel like a different 
 
 ## 8. Shrines & events
 
-- **Shrine of Old Blood:** −8 HP → +1 ATK this run; or pray (50% +3 max HP).
+- **Shrine of Old Blood:** −8 HP → +1 ATK this run; or pray (50% +5 max HP).
 - **Gilded Shrine:** −20 gold → random blessing (+1 ATK / +6 HP / +5% crit);
-  or scrape coin (50% +15 gold / 50% −5 HP trap).
-- **Idol of the Pit:** take a cursed item; or smash for +12 gold.
-- **Nameless Shrine:** gamble −10 gold (50% +30); or whisper a secret (+3 HP).
+  or scrape coin (50% +25 gold / 50% −5 HP trap).
+- **Idol of the Pit:** take a cursed item; or smash for +20 gold.
+- **Nameless Shrine:** gamble −10 gold (50% +40); or whisper a secret (+8 HP).
 - **Trapped chests:** open (50% needles 5–9 dmg / 50% loot) or leave.
 - **Lore stones:** atmosphere; 25% chance of +2 max HP.
 - **Merchants:** potions, gear, cursings, scrolls. Buy/sell (50% value; cursed goods refused).
@@ -109,12 +109,12 @@ feeling stronger than the last — and every class should feel like a different 
 
 | Upgrade | Effect | Ranks | Cost curve |
 |---|---|---|---|
-| Vigor | +4 HP/rank | 8 | 10 → 110 |
-| Might | +1 ATK/rank | 8 | 12 → 112 |
-| Ward | +1 DEF/rank | 6 | 12 → 80 |
-| Fortune | +2% crit, +5% gold/rank | 5 | 15 → 85 |
-| Alchemy | +25% potion potency/rank | 3 | 20 → 55 |
-| Ember Attunement | +10% Embers/rank | 4 | 25 → 100 |
+| Vigor | +4 HP/rank | 8 | 8 → 110 |
+| Might | +1 ATK/rank | 8 | 10 → 112 |
+| Ward | +1 DEF/rank | 6 | 10 → 80 |
+| Fortune | +2% crit, +5% gold/rank | 5 | 12 → 85 |
+| Alchemy | +25% potion potency/rank | 3 | 15 → 55 |
+| Ember Attunement | +10% Embers/rank | 4 | 20 → 100 |
 | Head Start | extra starting potion | 1 | 30 |
 
 Full tree ≈ 1700 Embers; class unlocks ≈ 1100 more. A focused winning path

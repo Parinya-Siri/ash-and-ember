@@ -212,5 +212,6 @@ public static class ClassesData
 
     public static readonly List<ClassDef> All = new() { Ironclad, Sytheblade, Embermage, BoneShepherd, Hexblade };
 
+    // Defensive fallback: an unknown class id (legacy save) resolves to Ironclad.
     public static ClassDef Get(string id) => All.FirstOrDefault(c => c.Id == id) ?? Ironclad;
 }

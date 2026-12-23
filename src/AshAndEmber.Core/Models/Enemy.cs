@@ -41,7 +41,6 @@ public sealed class EnemyInstance
     public Entity Entity { get; set; } = new();
     public int AiCounter { get; set; }
     public bool UsedHeal { get; set; }
-    public bool UsedSummon { get; set; }
     public double DamageMultiplier { get; set; } = 1.0;
     public bool IsElite { get; set; }
 

@@ -183,6 +183,8 @@ public static class EnemiesData
     public static EnemyDef Get(string id)
     {
         if (id == AshenKing.Id) return AshenKing;
+        // Defensive fallback: an unknown id (e.g. a save written before an enemy
+        // rename) resolves to a Rot Rat rather than crashing a resumed run.
         return All.FirstOrDefault(e => e.Id == id) ?? All[0];
     }
 
