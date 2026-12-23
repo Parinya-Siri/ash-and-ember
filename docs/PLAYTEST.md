@@ -33,6 +33,32 @@ player's live saves or another agent's files:
 With isolation in place there is no backup/restore dance: your run outcomes live in your sandbox,
 the player's saves are untouched, and two agents can descend simultaneously without interfering.
 
+### Role profiles: balance review vs bug hunting
+
+Two agents doing the same thing duplicate signal. Assign a role via arguments (§9) when running
+two or more sessions — or when one session is asked for a single focus. The default (no role
+argument) remains the classic full-scope playtest.
+
+| | **balance** | **probe** |
+|---|---|---|
+| Mandate | Representative experience data | Adversarial bug hunting |
+| Play style | Honest, normal-player decisions (§5 in full), runs to death/victory | Deliberately off-rails: edge probes first (§7), then chaotic runs |
+| Records | Balance observations, naturally-encountered bugs, UX friction | Critical/Major bugs: crashes, save corruption, unwinnable states, doc-vs-code mismatches |
+| Run integrity | Runs stay representative — no probing mid-run; a corrupted representative run is voided and restarted | Runs may be voided; mark them `NON-REPRESENTATIVE` in RUNLOG so they never feed balance synthesis |
+| Explicitly does NOT | Probe edge cases (corrupts the dataset) | Make balance claims from its runs |
+
+Shared rules that never change: isolation (above), recording discipline (§1 rule 6), findings
+format with root cause + repro (§2.5), report structure (§8).
+
+**Overlap rule — first to record owns the ID:** if both roles hit the same issue, the agent that
+writes the finding first owns the F-ID; the other cross-references it in RUNLOG (`see F-0x in
+<other playtest folder>`) instead of duplicating. Peek at the other agent's live folder when a
+finding smells familiar.
+
+**Stagger initial builds:** concurrent agents share the prod checkout's bin/obj — let the first
+agent build, then the other (incremental no-op); the guide's file-lock retry (§2 step 3) covers
+the rest.
+
 ### Dev/prod separation (worktrees)
 
 The repo uses two side-by-side worktrees:
@@ -61,7 +87,10 @@ Rules:
 
 1. **You are the player.** Every in-game decision is made by you, after reading the game's actual output.
    No autonomous bot plays the game. The built-in `--simulate` balance bot is a *tuning tool* — allowed
-   only in the review phase (§6), never as a substitute for playing.
+   only in the review phase (§6), never as a substitute for playing. Under the **probe** role profile
+   (§0), off-rails play is the mandate — edge probing and voided runs are expected — but rules 2–4
+   still bind (no code changes, no save-peeking for advantage, never `RESET YES`), and probe runs
+   make no balance claims.
 2. **No game-code changes during the playtest.** You are testing, not fixing. Record suspected bugs
    and fix ideas in the report instead. (Harness/plumbing files in your work dir are fine.)
 3. **Honest play.** Base decisions only on what the game shows on screen. The sandbox save files
@@ -428,3 +457,8 @@ Final sandbox meta/run summary. (Live player saves were never modified.)
   (note the constraint in the report).
 - `review only` → skip playing; review code/docs/GDD and produce a static report in the folder
   instead (say so in the REPORT.md header; still use FINDINGS.md/RUNLOG.md conventions where they fit).
+- `balance` → Role Profile (§0): representative honest runs only; no edge probing; balance
+  observations are the headline.
+- `probe` → Role Profile (§0): adversarial session; runs may be voided and are marked
+  NON-REPRESENTATIVE; the report makes no balance claims.
+Roles compose with the constraints above (e.g. `probe hexblade only`, `balance 3 runs`).
