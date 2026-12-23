@@ -35,6 +35,7 @@ Tested build: prod `main` @ `e76a7d1` (tag v0.6).
   (or pass `result` into the method and gate inside). Regression test: player with Venom weapon attacks a Veiled enemy → assert enemy has no Poison status and no "Venom seeps" line; same for Cinders/Burn on an evaded attack.
 - **Decision needed**: `none — implement as proposed` (balance impact noted in Scope; F-07 is the related design question).
 - **Notes**: did not block the run. Ironically the only reliable damage source vs the Wraith (poison ticked on every miss).
+- **Cross-reference (overlap rule)**: same bug independently recorded by concurrent agent a5532c as **F-02** in `docs/playtest/20261223-145044-a5532c/` (committed to main first, commit 347d21c — they own the canonical F-ID for this issue; the two root-cause analyses agree: RunController.cs:906/912-925). Their entry additionally raises the decision "should abilities also apply weapon affixes?" — their recommendation: apply on any landed hit. Merge the two decisions when fixing.
 
 ## F-02 — Negative stat text renders "+-4 HP"  [Cosmetic — confirmed]
 - **When**: run 1, T56-T58 (Martyr's Crown: shrine reveal, inventory line, equip line) and T79 (Bloodiron Edge reveal "+-1 DEF").
@@ -55,6 +56,7 @@ Tested build: prod `main` @ `e76a7d1` (tag v0.6).
   (or `hp.ToString("+0;-0")`). Regression test: an item with MaxHp = -4 → ShortSummary contains "-4 HP" and never "+-".
 - **Decision needed**: `none — implement as proposed`.
 - **Notes**: purely presentational; no run impact.
+- **Cross-reference (overlap rule)**: same bug independently recorded by concurrent agent a5532c as **F-03** in `docs/playtest/20261223-145044-a5532c/` (their entry cites `ItemsData.MakeCursed` as the negative-mod source and proposes a `Signed(int)` helper — equivalent fix). They own the canonical F-ID (committed first, 347d21c).
 
 ## F-03 — Enemy Veil message misleads ("your next strike will pass through")  [Minor — confirmed]
 - **When**: run 1, F2 Dire Hound (T42) and F4 Cinder Wraith (T113, T115, T119): every veil announcement, followed by my strikes missing anyway.
