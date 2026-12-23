@@ -44,6 +44,38 @@ public class LootTests
     }
 
     [Fact]
+    public void AffixedItemsCarryTheAffixPremium()
+    {
+        // Affixes are power, so they must cost more (b7f62e F-02, decided (a)).
+        var rng = new Rng(11);
+        var sawAffixed = false;
+        for (var i = 0; i < 2000; i++)
+        {
+            var item = LootSystem.GenerateItem(5, rng);
+            var atk = item.Mods.GetValueOrDefault(StatMod.Attack, 0);
+            var def = item.Mods.GetValueOrDefault(StatMod.Defense, 0);
+            var hp = item.Mods.GetValueOrDefault(StatMod.MaxHp, 0);
+            var crit = item.Mods.GetValueOrDefault(StatMod.CritChance, 0);
+            var baseValue = item.Kind switch
+            {
+                ItemKind.Weapon => 15 + atk * 8,
+                ItemKind.Armor => 15 + def * 10 + hp * 2,
+                _ => 20 + atk * 6 + def * 8 + hp * 2 + crit * 4,
+            };
+            if (item.Affix != AffixKind.None)
+            {
+                sawAffixed = true;
+                Assert.Equal(baseValue + LootSystem.AffixPremium, item.Value);
+            }
+            else
+            {
+                Assert.Equal(baseValue, item.Value);
+            }
+        }
+        Assert.True(sawAffixed, "expected affixed items in 2000 generations");
+    }
+
+    [Fact]
     public void MerchantStockHasPotionsGearAndUtility()
     {
         var rng = new Rng(9);

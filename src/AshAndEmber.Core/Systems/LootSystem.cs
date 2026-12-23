@@ -3,6 +3,10 @@ namespace AshAndEmber.Core;
 /// <summary>Loot generation: gear by floor depth, merchant stock, gold drops.</summary>
 public static class LootSystem
 {
+    /// <summary>Gold premium for an affixed item: affixes are real power
+    /// (Burn/Poison/Leech/Aegis), so they must cost more and sell for more.</summary>
+    public const int AffixPremium = 20;
+
     private static readonly AffixKind[] AffixPool =
     {
         AffixKind.Cinders, AffixKind.Venom, AffixKind.Leech, AffixKind.Aegis,
@@ -42,6 +46,7 @@ public static class LootSystem
             {
                 var item = ItemsData.MakeWeapon(rng.Pick(ItemsData.WeaponNames.ToList()), atk, rarity, affix);
                 if (crit > 0) item.Mods[StatMod.CritChance] = crit;
+                if (affix != AffixKind.None) item.Value += AffixPremium;
                 return item;
             }
             case ItemKind.Armor:
@@ -50,6 +55,7 @@ public static class LootSystem
                 if (def == 0 && hp == 0) hp = 2;
                 var item = ItemsData.MakeArmor(rng.Pick(ItemsData.ArmorNames.ToList()), def, hp, rarity, affix);
                 if (crit > 0) item.Mods[StatMod.CritChance] = crit;
+                if (affix != AffixKind.None) item.Value += AffixPremium;
                 return item;
             }
             default:
@@ -62,6 +68,7 @@ public static class LootSystem
                 if (mods.Count == 0) mods[StatMod.MaxHp] = 2;
                 var item = ItemsData.MakeTrinket(rng.Pick(ItemsData.TrinketNames.ToList()), mods, rarity, affix);
                 item.Value = 20 + atk * 6 + def * 8 + hp * 2 + crit * 4;
+                if (affix != AffixKind.None) item.Value += AffixPremium;
                 return item;
             }
         }
