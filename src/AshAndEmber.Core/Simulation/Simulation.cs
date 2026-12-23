@@ -100,6 +100,16 @@ public sealed class SimulationBot
                     _healUses++;
                     return "ability rally";
                 }
+                // 777111 F-02: the bot used to never touch Shield Bash / Hammer
+                // Toss — the two abilities that carried every elite in human
+                // playtests, making --simulate read as a far weaker player than
+                // it is. Competent-but-greedy: fire them the moment they are off
+                // cooldown, at the first living enemy (stable slots).
+                var first = enemies[0];
+                if (AbilityReady("shieldbash"))
+                    return "ability shieldbash " + first.Slot;
+                if (AbilityReady("hammertoss"))
+                    return "ability hammertoss " + first.Slot;
                 return "attack";
             case "sytheblade":
                 if (p.Combo >= 3) return "ability finisher";
@@ -351,6 +361,18 @@ public sealed class SimulationBot
 
     private bool CurrentRoomHasLiveEnemies() =>
         _run.State.Map.Room(_run.State.CurrentRoomId).Content.Enemies.Any(e => e.Entity.Alive);
+
+    /// <summary>True when the ability is usable now (off cooldown), mirroring
+    /// RunController's gate. 777111 F-02.</summary>
+    private bool AbilityReady(string abilityId)
+    {
+        var s = _run.State;
+        var def = s.Player.Class.Abilities.FirstOrDefault(a => a.Id == abilityId);
+        if (def is null || def.Cooldown <= 0) return true;
+        if (s.Combat is null) return true;
+        return !s.Combat.AbilityLastUsedRound.TryGetValue(abilityId, out var lastUsed)
+            || s.Combat.Round - lastUsed >= def.Cooldown;
+    }
 }
 
 public sealed class SimRunResult

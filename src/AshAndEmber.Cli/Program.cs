@@ -41,7 +41,11 @@ public static class Program
             Console.WriteLine("Simulating with your current Sanctum progress...");
             var upgradeSummary = meta.UpgradeRanks.Where(kv => kv.Value > 0)
                 .Select(kv => $"{kv.Key} {kv.Value}");
-            Console.WriteLine($"(Embers: {meta.Embers}, class: {ClassesData.Get(meta.SelectedClassId).Name}, upgrades: {string.Join(", ", upgradeSummary)})");
+            // 777111 F-02: state the NG+ cycle (the meta is cloned as-is, so a
+            // post-victory save silently simulates scaled enemies) and label the
+            // bot for what it is — a lower bound, not a skilled human.
+            Console.WriteLine($"(Embers: {meta.Embers}, NG+: {meta.NgPlus}, class: {ClassesData.Get(meta.SelectedClassId).Name}, upgrades: {string.Join(", ", upgradeSummary)})");
+            Console.WriteLine("Bot: competent-but-greedy LOWER BOUND — never a skilled human. Read win rates as a floor.");
             var report = SimulationRunner.RunMany(count, meta);
             Console.WriteLine(SimulationRunner.FormatReport(report, "=== BALANCE SIMULATION ==="));
             return 0;

@@ -7,7 +7,8 @@ namespace AshAndEmber.Tests;
 /// <summary>
 /// Simulates the full meta-progression arc: a focused player plays run after run,
 /// spends Embers on upgrades between runs, and we measure how many runs it takes
-/// to finally beat the Ashen King. Design target: roughly 10-20 runs.
+/// to finally beat the Ashen King. Design target: roughly 10-20 runs for a human;
+/// the sim bot is a lower-bound proxy (recalibrated window after 777111 F-02).
 /// </summary>
 public class ProgressionArcTests
 {
@@ -39,7 +40,7 @@ public class ProgressionArcTests
     }
 
     [Fact]
-    public void FocusedPlayerBeatsBossInAboutFifteenRuns()
+    public void FocusedPlayerBeatsBossWithinTheArcWindow()
     {
         var meta = new MetaState();
         int? firstWin = null;
@@ -78,9 +79,11 @@ public class ProgressionArcTests
         _output.WriteLine($"First boss kill: run {firstWin?.ToString() ?? "none within 60"}");
 
         Assert.NotNull(firstWin);
-        // The bot plays conservatively; a human should do better. Target: beatable
-        // somewhere in the 10-30 run window — long enough to feel each rank land,
-        // short enough that runs don't collapse into "die to the same boss" repeats.
-        Assert.InRange(firstWin!.Value, 10, 30);
+        // The bot plays conservatively; a human should do better. Recalibrated
+        // after 777111 F-02 taught the Ironclad bot Shield Bash / Hammer Toss:
+        // first kill moved from run ~14 to run ~7. Window 5-30 still guards
+        // both directions (no-win deadlock, or an arc that collapses into
+        // "die to the same boss" repeats).
+        Assert.InRange(firstWin!.Value, 5, 30);
     }
 }

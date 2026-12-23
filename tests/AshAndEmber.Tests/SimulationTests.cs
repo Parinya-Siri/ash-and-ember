@@ -31,11 +31,15 @@ public class SimulationTests
     public void ProgressionSimulationFirstKillInTargetWindow()
     {
         // --simulate-progression must measure the arc the GDD promises:
-        // first boss kill around run 12-15 with Ember spending between runs.
+        // first boss kill within a focused window with Ember spending between
+        // runs. Recalibrated after 777111 F-02 taught the Ironclad bot its
+        // damage abilities: first kill moved from run ~14 (ability-blind bot)
+        // to run ~7 (competent-but-greedy bot). The README's ~15-run human
+        // target is untouched — this window only guards the measuring tool.
         var result = SimulationRunner.RunProgression(60);
         _output.WriteLine(SimulationRunner.FormatProgression(result));
         Assert.NotNull(result.FirstWinRun);
-        Assert.InRange(result.FirstWinRun!.Value, 12, 15);
+        Assert.InRange(result.FirstWinRun!.Value, 5, 12);
     }
 
     [Fact]
@@ -147,5 +151,23 @@ public class SimulationTests
         run.State.Player.Entity.Hp = 10; // below the 45% emergency line
         TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Drips"));
         Assert.Equal("use draught of dew", new SimulationBot(run).NextCommand());
+    }
+
+    [Fact]
+    public void IroncladBotUsesItsDamageAbilities_777111F02()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(run,
+            TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "First"),
+            TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Second"));
+        var bot = new SimulationBot(run);
+        // Both damage abilities start off cooldown: Shield Bash fires first.
+        Assert.Equal("ability shieldbash 1", bot.NextCommand());
+        // Mark it used this round; Hammer Toss (cd 2) is then the ready one.
+        run.State.Combat!.AbilityLastUsedRound["shieldbash"] = run.State.Combat.Round;
+        Assert.Equal("ability hammertoss 1", bot.NextCommand());
+        // Both on cooldown: plain attack resumes.
+        run.State.Combat.AbilityLastUsedRound["hammertoss"] = run.State.Combat.Round;
+        Assert.Equal("attack", bot.NextCommand());
     }
 }
