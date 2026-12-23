@@ -7,7 +7,8 @@ Terminal roguelite RPG (.NET 8). This checkout is the **dev worktree**.
 - **DEV** (this repo, branch `dev`) — all development happens here: fixes, features, tests.
 - **PROD** (`D:\SYM projects\rogueliterpgcmd`, branch `main`) — the released game. Playtests run
   against prod only. Never commit code directly to `main`; promote by merging `dev → main` and
-  tagging a release (e.g. `v0.2`).
+  tagging a release. **Versioning: patch bumps for fixes** (`v0.5.1`, `v0.5.2`, …) — bump the
+  minor (`v0.6`) only for feature releases. `v0.5` was the last minor bump.
 
 ## Findings & playtests
 
