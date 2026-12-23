@@ -6,7 +6,7 @@
 
 <PageTitle>Ash &amp; Ember</PageTitle>
 
-<h1>Ash &amp; Ember</h1>
+<h1><img src="images/icon_crown.png" alt="" width="32" height="32" /> Ash &amp; Ember</h1>
 <p class="muted">Web UI over the same game core as the CLI. Type commands, or use the quick buttons.</p>
 
 @if (Session.ResumeNeeded)
@@ -30,7 +30,7 @@ else
             <div class="hpbar" title="HP @run.State.Player.Entity.Hp/@run.State.Player.Entity.MaxHp">
                 <div class="hpfill" style="width:@HpPercent(run) %"></div>
             </div>
-            <div>HP @run.State.Player.Entity.Hp/@run.State.Player.Entity.MaxHp · ATK @run.State.Player.Entity.BaseAttack · DEF @run.State.Player.Entity.BaseDefense · CRIT @run.State.Player.Entity.CritChance% · Gold @run.State.Gold · Kills @run.State.Kills · Combat rounds @run.State.Turns</div>
+            <div><img src="images/icon_heart.png" alt="" width="16" height="16" /> HP @run.State.Player.Entity.Hp/@run.State.Player.Entity.MaxHp · ATK @run.State.Player.Entity.BaseAttack · DEF @run.State.Player.Entity.BaseDefense · CRIT @run.State.Player.Entity.CritChance% · <img src="images/icon_coin.png" alt="" width="16" height="16" /> Gold @run.State.Gold · Kills @run.State.Kills · Combat rounds @run.State.Turns</div>
             @if (run.State.Player.Inventory.Count > 0)
             {
                 <div>Inventory: @string.Join(" · ", run.State.Player.Inventory.Select(i => $"{i.Name} ({i.ShortSummary()})"))</div>
@@ -40,7 +40,7 @@ else
     else
     {
         <section class="panel">
-            <div>Sanctum — Embers: @Session.Meta.Embers · Runs: @Session.Meta.Stats.Runs · Wins: @Session.Meta.Stats.Wins · Deaths: @Session.Meta.Stats.Deaths</div>
+            <div>Sanctum — <img src="images/icon_fire.png" alt="" width="16" height="16" /> Embers: @Session.Meta.Embers · Runs: @Session.Meta.Stats.Runs · Wins: @Session.Meta.Stats.Wins · Deaths: @Session.Meta.Stats.Deaths</div>
         </section>
     }
 
