@@ -161,7 +161,14 @@ Each finding entry (append immediately on discovery):
 - **Observed**: what actually happened (paste the relevant output lines)
 - **Expected**: what should happen (cite GDD/README/code if known)
 - **Repro**: exact commands; evidence file if captured (evidence/F-01-*.txt)
-- **Suspected cause**: best guess from code reading (optional)
+- **Root cause**: read the code and pin the exact location (file + method/line) — not just a guess.
+  Code reading is allowed; only changes are forbidden (§1 rule 2).
+- **Proposed fix**: the exact solution so the next agent can implement it with minimal
+  investigation: the concrete change (file, what to change, edge cases, regression test to add) —
+  as code or pseudocode if possible. If several approaches are viable, give a guideline: the
+  options plus your recommendation.
+- **Decision needed**: `none — implement as proposed`, or the exact question(s) the user must
+  answer (design/balance/scope choices), each with options and your recommendation.
 - **Notes**: context, whether it blocked/corrupted anything
 ```
 
@@ -263,8 +270,11 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
    Record win rate, average depth, Ember income (append as a finding/idea if notable).
 2. **Optional regression check** if a bug looks like a code defect: `dotnet test`.
 3. **Assemble REPORT.md from the recorded material** — re-read FINDINGS.md, RUNLOG.md, evidence/;
-   the report is synthesis, not reconstruction. Verify every finding has: severity, repro, and
-   (ideally) evidence. Triage the findings table (confirm/retract anything that dissolved on
+   the report is synthesis, not reconstruction. Verify every finding has: severity, repro, root
+   cause (exact code location), a proposed fix, a Decision-needed flag, and (ideally) evidence.
+   Fill any gaps by reading the code NOW — the goal is that the fixing agent on dev does the
+   least investigation possible.
+   Triage the findings table (confirm/retract anything that dissolved on
    reflection — mark it, don't delete it).
 4. **Flip REPORT.md status to FINAL**, fill in the format below.
 5. **Commit the playtest folder to `main`** — docs-only commit; reports are prod records tied to
@@ -282,7 +292,7 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
    leave dev untouched and tell the user in the chat summary that dev needs a manual
    `git merge main`.
 7. **Summarize in chat**: headline bugs by severity, top 3 suggestions, run outcome, folder path,
-   and whether the dev sync succeeded.
+   decisions the user needs to make (or `none`), and whether the dev sync succeeded.
 
 ## 7. QA checklist (observe throughout play — record hits in FINDINGS.md immediately)
 
@@ -319,8 +329,8 @@ Condensed from RUNLOG.md: floor reached, cause of death/victory, turns, notable 
 key decisions and why. (Seeds are fine to include — useful for repro.)
 
 ## Bugs found
-From FINDINGS.md: ID, severity, repro steps, observed vs expected, suspected location,
-evidence file references.
+From FINDINGS.md: ID, severity, repro steps, observed vs expected, root cause (exact code location),
+proposed fix, Decision-needed flag (or `none`), evidence file references.
 
 ## Balance observations
 What felt too easy/hard/flat, with evidence (numbers from the run + --simulate output).
