@@ -62,6 +62,7 @@ In combat:
 
 ```
 combat> attack 2          # hit enemy #2 (LOOK lists them; names work too)
+combat> again             # repeat your last attack
 combat> ability finisher  # class ability (ABILITIES lists them)
 > ability firebolt 2  # ...optionally target enemy #2 or a name
 combat> defend            # gain block

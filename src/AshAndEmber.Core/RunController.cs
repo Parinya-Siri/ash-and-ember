@@ -626,7 +626,7 @@ public sealed class RunController
         };
         if (current is { Cursed: true })
         {
-            _log.Add(new Line($"The curse on your {current.Name} clings. Nothing will replace it until the curse is purged.", LineKind.Warning));
+            _log.Add(new Line($"The curse on your {current.Name} clings. Only a Curseling can lift it — nothing will replace it until then.", LineKind.Warning));
             return _log;
         }
 
@@ -689,6 +689,7 @@ public sealed class RunController
     {
         State.Context = RunContext.Combat;
         State.Combat = new CombatState();
+        _lastAttackTarget = null; // fresh fight: nothing to repeat yet
         _log.Add(new Line("COMBAT", LineKind.Warning));
         _log.AddRange(CombatantLines());
         _log.Add(new Line("Attack (by number or name), use an ability, Defend, or flee. (HELP for commands.)", LineKind.Info));
@@ -734,6 +735,21 @@ public sealed class RunController
             case "hit":
             case "kill":
                 return PlayerAttack(arg);
+            case "again":
+            {
+                if (_lastAttackTarget is null)
+                {
+                    _log.Add(new Line("You have not attacked yet.", LineKind.Warning));
+                    return _log;
+                }
+                var last = _lastAttackTarget;
+                if (!last.Entity.Alive || !LiveEnemies.Contains(last))
+                {
+                    _log.Add(new Line($"The {last.Entity.Name} has fallen — nothing left to repeat.", LineKind.Warning));
+                    return _log;
+                }
+                return PlayerAttack(last);
+            }
             case "look":
             case "l":
                 _log.AddRange(CombatantLines());
@@ -773,6 +789,9 @@ public sealed class RunController
         return false;
     }
 
+    /// <summary>Last target of a basic attack; "again" repeats it.</summary>
+    private EnemyInstance? _lastAttackTarget;
+
     private List<Line> PlayerAttack(string targetArg)
     {
         if (StunnedCheck()) return _log;
@@ -785,6 +804,15 @@ public sealed class RunController
 
         var target = ResolveEnemyTarget(enemies, targetArg);
         if (target is null) return _log;
+        return PlayerAttack(target);
+    }
+
+    private List<Line> PlayerAttack(EnemyInstance target)
+    {
+        // The "again" path lands here directly; when reached through the string
+        // overload the stun check above already ran, making this a no-op.
+        if (StunnedCheck()) return _log;
+        _lastAttackTarget = target;
 
         var p = State.Player;
         var cls = p.Class;
@@ -1425,6 +1453,11 @@ public sealed class RunController
     {
         if (State.RunOver || State.Combat is null) return;
 
+        // Snapshot the player's DoTs before ticking so a DoT death can name its
+        // actual killer instead of blaming "poison and fire" generically.
+        var hadPoison = State.Player.Entity.HasStatus(StatusKind.Poison);
+        var hadBurn = State.Player.Entity.HasStatus(StatusKind.Burn);
+
         // Status ticks for everyone.
         var all = new List<Entity> { State.Player.Entity };
         all.AddRange(State.Allies);
@@ -1444,7 +1477,14 @@ public sealed class RunController
 
         if (State.Player.Entity.Hp <= 0)
         {
-            EndRun(false, $"Poison and fire sing their final chorus. Floor {State.Floor}.");
+            var chorus = (hadPoison, hadBurn) switch
+            {
+                (true, true) => "Poison and fire sing their final chorus",
+                (true, false) => "Poison sings its final chorus",
+                (false, true) => "Fire sings its final chorus",
+                _ => "The Depths claim what they are owed",
+            };
+            EndRun(false, $"{chorus}. Floor {State.Floor}.");
             return;
         }
 
@@ -1856,6 +1896,15 @@ public sealed class RunController
 
         var exits = room.Exits.Keys.Select(d => d.ToString().ToLowerInvariant());
         lines.Add(new Line($"Exits: {string.Join(", ", exits)}.", LineKind.Normal));
+        // Stair guards spring the moment you step in (playtest 2026-12-23), so
+        // warn from the neighboring room: plan the fight before walking into it.
+        foreach (var (dir, neighborId) in room.Exits)
+        {
+            if (!State.Map.Rooms.TryGetValue(neighborId, out var neighbor)) continue;
+            if (neighbor.Content.Kind == RoomContentType.Stairs &&
+                neighbor.Content.Enemies.Any(e => e.Entity.Alive))
+                lines.Add(new Line($"From the {dir.ToString().ToLowerInvariant()} exit comes the scrape of steel on stone — guards bar the stair.", LineKind.Warning));
+        }
         return lines;
     }
 
@@ -2032,6 +2081,7 @@ public sealed class RunController
             case RunContext.Combat:
                 lines.Add(new Line("Combat commands:", LineKind.Info));
                 lines.Add(new Line("  ATTACK <n|name>   strike an enemy (no target = weakest)", LineKind.Normal));
+                lines.Add(new Line("  AGAIN              repeat your last attack", LineKind.Normal));
                 lines.Add(new Line("  ABILITY <n|name>  use a class ability (ABILITIES to list)", LineKind.Normal));
                 lines.Add(new Line("  DEFEND             gain block", LineKind.Normal));
                 lines.Add(new Line("  USE <n|name>      use a consumable (costs the turn)", LineKind.Normal));

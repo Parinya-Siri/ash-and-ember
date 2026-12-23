@@ -81,7 +81,8 @@ feeling stronger than the last — and every class should feel like a different 
   On-hit status effects with per-enemy chance.
 - Targeting: `attack 2` (index) or `attack ghoul` (name substring; ambiguity asks).
   Abilities take an optional target too: `ability firebolt 2` / `ability finisher ghoul`.
-  All costs are validated before any resource is spent, so a rejected ability is free.
+  `again` repeats the last attack. All costs are validated before any resource is
+  spent, so a rejected ability is free.
 
 ## 7. Items
 

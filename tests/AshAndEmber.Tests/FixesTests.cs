@@ -6,7 +6,8 @@ namespace AshAndEmber.Tests;
 /// <summary>Regression tests for the gameplay/UX fixes: summon gate, rest-once,
 /// flee cost, ability targeting, Shield Bash, fuzzy upgrades, NG+, RESET, RNG
 /// resume, plus playtest 2026-12-23 findings B1 (evade gate), B2 (equip by
-/// name) and B4 (status-tick grammar).</summary>
+/// name), B4 (status-tick grammar) and the UX polish items (again command,
+/// stairs-guard hint, death accounting, cursed-equip message).</summary>
 public class FixesTests : IDisposable
 {
     private readonly string _tempDir;
@@ -279,5 +280,108 @@ public class FixesTests : IDisposable
         var foe = new Entity { Name = "Dire Hound", Hp = 10, MaxHp = 10 };
         foe.AddStatus(StatusKind.Burn, 1, 1);
         Assert.Contains(StatusSystem.TickEntity(foe), l => l.Text == "Dire Hound suffers 1 burn damage.");
+    }
+
+    // --- Playtest 2026-12-23 UX polish: again, stairs hint, death accounting,
+    //     cursed-equip message ------------------------------------------------
+
+    [Fact]
+    public void AgainRepeatsTheLastAttack()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(run,
+            TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "First"),
+            TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Second"));
+        var enemies = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies;
+        run.Execute("attack 2");
+        var firstHp = enemies[0].Entity.Hp;
+        var secondHp = enemies[1].Entity.Hp;
+        run.Execute("again");
+        Assert.Equal(firstHp, enemies[0].Entity.Hp); // First stays untouched
+        Assert.True(enemies[1].Entity.Hp < secondHp, "again should hit the same target again");
+    }
+
+    [Fact]
+    public void AgainWithoutAnAttackWarnsAndCostsNothing()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 200, atk: 0));
+        var turnsBefore = run.State.Turns;
+        var hpBefore = run.State.Player.Entity.Hp;
+        var lines = run.Execute("again");
+        Assert.Contains(lines, l => l.Text.Contains("not attacked"));
+        Assert.Equal(turnsBefore, run.State.Turns); // a rejected command costs no turn
+        Assert.Equal(hpBefore, run.State.Player.Entity.Hp);
+    }
+
+    [Fact]
+    public void AgainAfterTheTargetFallsWarns()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        TestHelpers.WithCombat(run,
+            TestHelpers.DummyEnemy(hp: 1, atk: 0, name: "Fragile"),
+            TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Sturdy"));
+        run.Execute("attack 1"); // kills Fragile; the fight continues against Sturdy
+        var lines = run.Execute("again");
+        Assert.Contains(lines, l => l.Text.Contains("Fragile") && l.Text.Contains("fallen"));
+    }
+
+    [Fact]
+    public void LookNearGuardedStairsWarnsBeforeEntering()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        var map = run.State.Map;
+        var stairs = map.Rooms[map.StairsId];
+        var neighborId = stairs.Exits.Values.First(); // a room connecting to the stair
+        run.State.CurrentRoomId = neighborId;
+        var lines = run.Execute("look");
+        Assert.Contains(lines, l => l.Text.Contains("guards bar the stair"));
+    }
+
+    [Fact]
+    public void DotDeathNamesTheActualKiller()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        run.State.Player.Entity.Hp = 1;
+        TestHelpers.WithCombat(run, TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Drips"));
+        // Stun the dummy so its retaliation cannot kill us first: the tick does.
+        var enemy = run.State.Map.Room(run.State.CurrentRoomId).Content.Enemies[0];
+        enemy.Entity.AddStatus(StatusKind.Stun, 1, 1);
+        run.State.Player.Entity.AddStatus(StatusKind.Poison, 1, 2);
+        run.Execute("defend"); // pass the turn → EndRound tick
+        Assert.Contains("Poison sings", run.State.EndMessage);
+    }
+
+    [Fact]
+    public void DeathAccountingRestatesTheKiller()
+    {
+        var app = new AppController(loadSavedRun: false);
+        app.Execute("enter");
+        app.Run!.State.Player.Entity.Hp = 1;
+        TestHelpers.WithCombat(app.Run!, TestHelpers.DummyEnemy(hp: 200, atk: 0, name: "Drips"));
+        var enemy = app.Run!.State.Map.Room(app.Run!.State.CurrentRoomId).Content.Enemies[0];
+        enemy.Entity.AddStatus(StatusKind.Stun, 1, 1);
+        app.Run!.State.Player.Entity.AddStatus(StatusKind.Poison, 1, 2);
+        var lines = app.Execute("defend");
+        Assert.Contains(lines, l => l.Text.Contains("=== THE ACCOUNTING ==="));
+        Assert.Contains(lines, l => l.Text.Contains("Poison sings its final chorus"));
+    }
+
+    [Fact]
+    public void CursedEquipBlockExplainsTheCurseling()
+    {
+        var run = TestHelpers.NewRun("ironclad", seed: 42);
+        run.State.Player.Weapon = new Item
+        {
+            Name = "Bloodiron Edge", Kind = ItemKind.Weapon, Cursed = true,
+            Mods = { [StatMod.Attack] = 3 },
+        };
+        run.State.Player.Inventory.Add(new Item
+        {
+            Name = "Soldier's Shortsword", Kind = ItemKind.Weapon,
+            Mods = { [StatMod.Attack] = 1 },
+        });
+        var lines = run.Execute("equip soldier");
+        Assert.Contains(lines, l => l.Text.Contains("Curseling"));
     }
 }

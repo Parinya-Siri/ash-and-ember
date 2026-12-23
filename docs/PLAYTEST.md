@@ -261,7 +261,7 @@ Embers like a real player (§5) and `enter` again if the arguments call for more
 | Sanctum | `look`, `status`, `upgrades`, `upgrade <name>`, `classes`, `unlock <class>`, `choose <class>`, `enter [floor]`, `save`, `quit` |
 | Dungeon (global) | `help`/`?`, `status`/`st`, `inventory`/`inv`/`i`, `map`, `examine`/`x`/`inspect <what>`, `save`, `brief` (toggles compact room text) |
 | Dungeon (room) | `look`/`l`, `go <dir>` or bare `n`/`s`/`e`/`w` (also `move`, `go down`), `down`/`stairs`/`descend`, `take`/`get`/`loot [all\|item]`, `drop <item>`, `rest`, `talk`, `open`, `leave`, `read`, `use`/`drink <item>`, `equip <item>`, `unequip <slot>` |
-| Combat | `attack <#\|name>`/`a`/`hit`/`kill`, `look`/`l`, `ability <name> [#\|name]`/`cast`, `abilities`/`spells`, `defend`/`def`/`block`, `use`/`drink <item>`, `flee`/`run` |
+| Combat | `attack <#\|name>`/`a`/`hit`/`kill`, `again` (repeat last attack), `look`/`l`, `ability <name> [#\|name]`/`cast`, `abilities`/`spells`, `defend`/`def`/`block`, `use`/`drink <item>`, `flee`/`run` |
 | Shop | `buy <#>`, `sell <#>`, `leave`/`done`, `look` |
 | Shrine | `choice <n>`/`choose <n>` (last numbered choice is always "leave"), `leave`, `look` |
 

@@ -334,6 +334,10 @@ public sealed class AppController
             new Line("=== THE ACCOUNTING ===", LineKind.Info),
             new Line($"Floor reached: {state.Floor}   Kills: {state.Kills}   Turns: {state.Turns}   Gold: {state.Gold}", LineKind.Normal),
         };
+        // Restate how the run ended: in pipe-play the killing blow scrolls away
+        // fast, and the accounting is what the player remembers by.
+        if (!string.IsNullOrEmpty(state.EndMessage))
+            summary.Add(new Line(state.EndMessage, state.Victory ? LineKind.Reward : LineKind.Error));
         if (state.DamageToBoss > 0)
             summary.Add(new Line($"Damage dealt to the King: {state.DamageToBoss}", LineKind.Normal));
         summary.Add(new Line($"Embers earned: +{embers} (total: {Meta.Embers})", LineKind.Reward));
