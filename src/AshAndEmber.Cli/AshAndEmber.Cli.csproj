@@ -8,6 +8,10 @@
     <RootNamespace>AshAndEmber.Cli</RootNamespace>
     <AssemblyName>ashandember</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- NOTE: ReadyToRun was tried and reverted (playtest 20261223-111153-b86b94, F follow-up):
+         measured warm startup got WORSE (~680 ms vs ~535 ms baseline) — the app is too small for
+         JIT to be the bottleneck, and the bigger binaries cost more to load. Don't re-add
+         without re-measuring. -->
   </PropertyGroup>
 
   <ItemGroup>

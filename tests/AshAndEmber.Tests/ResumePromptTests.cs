@@ -40,4 +40,36 @@ public class ResumePromptTests
     {
         Assert.False(Program.ShouldAbandonRun(answer));
     }
+
+    [Theory]
+    [InlineData("--quiet")]
+    [InlineData("-q")]
+    [InlineData("--QUIET")]
+    [InlineData("-Q")]
+    public void QuietFlagRecognized(string flag)
+    {
+        Assert.True(Program.QuietRequested(new[] { flag }));
+    }
+
+    [Fact]
+    public void QuietFlagIsPositionIndependent()
+    {
+        Assert.True(Program.QuietRequested(new[] { "look", "--quiet" }));
+    }
+
+    [Theory]
+    [InlineData("-qq")]              // prefix, not the flag
+    [InlineData("--quieter")]
+    [InlineData("")]
+    public void QuietAbsentByDefault(string flag)
+    {
+        Assert.False(Program.QuietRequested(new[] { flag }));
+    }
+
+    [Fact]
+    public void QuietAbsentWithNoArgsOrOtherFlags()
+    {
+        Assert.False(Program.QuietRequested(System.Array.Empty<string>()));
+        Assert.False(Program.QuietRequested(new[] { "--simulate", "300" }));
+    }
 }

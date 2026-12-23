@@ -163,7 +163,9 @@ folder and the in-memory meta, so progress cannot resurrect on the next save.
   avg floor ~3, King engaged 0% of runs), endgame meta (win rate ~78–89%),
   all-class progress scans, deep-start coverage (`startFloor` 2–3), deadlock
   detection (command cap).
-- **CLI:** `ashandember --simulate N` runs the bot against your saved progress.
+- **CLI:** `ashandember --simulate N` runs the bot against your saved progress;
+  `--quiet` (`-q`) suppresses banner/resume-prompt chrome for scripted pipe-play
+  sessions (stdin protocol unchanged — the resume answer is still consumed).
 
 ## 13. NG+
 

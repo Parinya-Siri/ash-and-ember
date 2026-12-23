@@ -9,6 +9,7 @@ public static class Program
     public static int Main(string[] args)
     {
         _colorEnabled = !Console.IsOutputRedirected && Environment.UserInteractive;
+        var quiet = QuietRequested(args); // --quiet: scripted-session chrome suppression (see helper)
         SaveSystem.MigrateLegacySaves(); // one-time copy from the pre-rename %APPDATA%\AshenDepths
 
         // Balance simulation mode: ashandember --simulate 300
@@ -31,27 +32,32 @@ public static class Program
 
         var app = new AppController();
 
-        // Resume prompt if a run was saved.
+        // Resume prompt if a run was saved. --quiet suppresses the prompt TEXT only:
+        // the answer consumption below is stdin protocol (the runner prepends 'yes')
+        // and must happen whether or not anything is displayed.
         if (app.HasActiveRun)
         {
-            PrintLines(new List<Line>
-            {
-                new("A descent is already in progress (floor " + app.Run!.State.Floor + "). Continue? (yes/no)", LineKind.Info),
-            });
+            if (!quiet)
+                PrintLines(new List<Line>
+                {
+                    new("A descent is already in progress (floor " + app.Run!.State.Floor + "). Continue? (yes/no)", LineKind.Info),
+                });
             var answer = Console.ReadLine()?.Trim().ToLowerInvariant();
             if (ShouldAbandonRun(answer))
             {
                 app.AbandonRun();
-                PrintLines(new List<Line> { new("You leave the saved descent to the dark. (Run abandoned.)", LineKind.Info) });
+                if (!quiet)
+                    PrintLines(new List<Line> { new("You leave the saved descent to the dark. (Run abandoned.)", LineKind.Info) });
             }
             else if (answer is not ("y" or "yes"))
             {
                 // Anything that isn't a clear refusal continues the descent.
-                PrintLines(new List<Line> { new("Continuing the descent. (Answer 'no' to abandon.)", LineKind.Info) });
+                if (!quiet)
+                    PrintLines(new List<Line> { new("Continuing the descent. (Answer 'no' to abandon.)", LineKind.Info) });
             }
         }
 
-        PrintLines(app.Banner());
+        if (!quiet) PrintLines(app.Banner());
 
         var history = new List<string>();
         while (!app.ShouldQuit)
@@ -64,8 +70,11 @@ public static class Program
                 // EOF (Ctrl+Z / piped input exhausted): save and leave.
                 if (app.HasActiveRun) SaveSystem.SaveRun(app.Run!.State);
                 SaveSystem.SaveMeta(app.Meta);
-                Console.WriteLine();
-                Console.WriteLine("The braziers gutter out. (Auto-saved.)");
+                if (!quiet)
+                {
+                    Console.WriteLine();
+                    Console.WriteLine("The braziers gutter out. (Auto-saved.)");
+                }
                 break;
             }
 
@@ -92,6 +101,14 @@ public static class Program
     /// </summary>
     public static bool ShouldAbandonRun(string? answer) =>
         answer is "n" or "no" or "abandon";
+
+    /// <summary>--quiet / -q anywhere in the args: suppress session chrome (banner,
+    /// resume-prompt text, EOF farewell) for scripted pipe-play sessions. Command
+    /// output and the stdin protocol are unaffected. Playtest latency work
+    /// (playtest 20261223-111153-b86b94, F follow-up).</summary>
+    public static bool QuietRequested(string[] args) =>
+        args.Any(a => a.Equals("--quiet", StringComparison.OrdinalIgnoreCase)
+                   || a.Equals("-q", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Line reader with up/down command history when interactive; falls back to

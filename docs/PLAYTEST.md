@@ -125,7 +125,8 @@ Rules:
        [string[]]$Commands,                                 # this turn's game commands, in order
        [string]$RunLogLine,                                 # previous turn's RUNLOG line (pipelined recording)
        [string]$RunLogFile = "<playtest-folder>\RUNLOG.md", # baked default for this playtest
-       [string]$Capture                                     # optional: also write game output to this evidence file
+       [string]$Capture,                                     # optional: also write game output to this evidence file
+       [switch]$Quiet                                        # optional: pass --quiet to the game (skip session chrome)
    )
    if (-not $Commands -or $Commands.Count -eq 0) { Write-Warning "run-turn2: -Commands is required"; return }
    $exe = "<repo>\src\AshAndEmber.Cli\bin\Release\net8.0\ashandember.exe"
@@ -143,9 +144,11 @@ Rules:
        $lines = @('yes') + $lines
    }
 
+   $exeArgs = @()
+   if ($Quiet) { $exeArgs = @("--quiet") }
    $sw = [System.Diagnostics.Stopwatch]::StartNew()
-   if ($Capture) { $lines | & $exe | Tee-Object -FilePath $Capture }
-   else { $lines | & $exe }
+   if ($Capture) { $lines | & $exe @exeArgs | Tee-Object -FilePath $Capture }
+   else { $lines | & $exe @exeArgs }
    $sw.Stop()
    "=== turn elapsed: $($sw.ElapsedMilliseconds) ms ==="
    ```
@@ -260,6 +263,10 @@ The game is fully scriptable without modification:
      non-answer now safely continues the descent.
    - The runner ends with `=== turn elapsed: N ms ===` — include it in the RUNLOG line when
      timing matters (e.g. a latency investigation).
+   - Add `-Quiet` to suppress session chrome (banner, resume-prompt text, EOF farewell — ~15
+     lines ≈ 200 tokens per turn). Command output and the stdin protocol are unchanged (the
+     resume answer is still consumed). Handy for long exploration stretches; leave it off when
+     evidence files should look like a player's session.
 2. **Read the output.** Prompt tokens (`sanctum> `, `> `, `combat> `, `shop> `, `shrine> `) mark
    which context each command ran in. Colors are disabled when redirected — plain text only.
 3. **Record (§1 rule 6): append any finding NOW** — its own call; findings are never pipelined.
