@@ -92,7 +92,8 @@ the player's saves are untouched, and two agents can descend simultaneously with
    $env:ASH_AND_EMBER_SAVE_DIR = "<workdir>\saves"
    $lines = @(Get-Content $TurnFile)
    # Resume protocol: with a run in progress the game's first stdin line answers Continue? (yes/no).
-   # Auto-prepend 'yes' unless the caller already answered explicitly.
+   # Auto-prepend 'yes' unless the caller already answered explicitly. Note: only an explicit
+   # 'n'/'no'/'abandon' abandons the run; anything else continues - but the line is consumed.
    if ((Test-Path "<workdir>\saves\run.json") -and ($lines[0] -notin @('yes','no'))) {
        $lines = @('yes') + $lines
    }
@@ -168,7 +169,8 @@ The game is fully scriptable without modification:
 
 1. Write the next commands to `<workdir>\turn.txt`, **one per line**.
    - If `saves/run.json` exists, the game first asks `Continue? (yes/no)` → the runner script
-     auto-prepends `yes` for you (that's why you should always launch via the runner).
+     auto-prepends `yes` for you (that's why you should always launch via the runner). The prompt
+     consumes the first stdin line even though a non-answer now safely continues the descent.
 2. Run:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File "<workdir>\run-turn.ps1"

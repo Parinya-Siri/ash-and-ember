@@ -39,10 +39,15 @@ public static class Program
                 new("A descent is already in progress (floor " + app.Run!.State.Floor + "). Continue? (yes/no)", LineKind.Info),
             });
             var answer = Console.ReadLine()?.Trim().ToLowerInvariant();
-            if (answer is not ("y" or "yes"))
+            if (ShouldAbandonRun(answer))
             {
                 app.AbandonRun();
                 PrintLines(new List<Line> { new("You leave the saved descent to the dark. (Run abandoned.)", LineKind.Info) });
+            }
+            else if (answer is not ("y" or "yes"))
+            {
+                // Anything that isn't a clear refusal continues the descent.
+                PrintLines(new List<Line> { new("Continuing the descent. (Answer 'no' to abandon.)", LineKind.Info) });
             }
         }
 
@@ -78,6 +83,15 @@ public static class Program
         SaveSystem.SaveMeta(app.Meta);
         return 0;
     }
+
+    /// <summary>
+    /// Resume-prompt safety: only an explicit refusal abandons a saved run.
+    /// Anything else - garbage, empty lines, EOF, or a piped command meant
+    /// for the game - continues the descent. (Five playtest runs were lost
+    /// to the old default-discard behavior.)
+    /// </summary>
+    public static bool ShouldAbandonRun(string? answer) =>
+        answer is "n" or "no" or "abandon";
 
     /// <summary>
     /// Line reader with up/down command history when interactive; falls back to

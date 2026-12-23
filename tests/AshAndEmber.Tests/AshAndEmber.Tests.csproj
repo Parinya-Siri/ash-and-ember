@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AshAndEmber.Core\AshAndEmber.Core.csproj" />
+    <ProjectReference Include="..\..\src\AshAndEmber.Cli\AshAndEmber.Cli.csproj" />
   </ItemGroup>
 
 </Project>
