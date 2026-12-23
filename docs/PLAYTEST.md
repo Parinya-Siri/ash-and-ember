@@ -275,9 +275,16 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
    git add docs/playtest/<folder>
    git commit -m "playtest: <one-line outcome> (prod <hash>)"
    ```
-   Fresh dev work syncs from prod first (`git merge main` while on dev) so whoever implements
-   fixes can read the latest reports and findings.
-6. **Summarize in chat**: headline bugs by severity, top 3 suggestions, run outcome, folder path.
+6. **Sync the dev worktree** so findings are immediately available where fixes get implemented.
+   The dev branch is checked out in the dev worktree, so run the merge from the prod worktree:
+    ```powershell
+    git -C "D:\SYM projects\ash-and-ember-dev" merge main -m "Sync from prod: playtest <folder>"
+    ```
+   If the merge fails (conflict, or uncommitted changes in the dev worktree), do NOT force it —
+   leave dev untouched and tell the user in the chat summary that dev needs a manual
+   `git merge main`.
+7. **Summarize in chat**: headline bugs by severity, top 3 suggestions, run outcome, folder path,
+   and whether the dev sync succeeded.
 
 ## 7. QA checklist (observe throughout play — record hits in FINDINGS.md immediately)
 
