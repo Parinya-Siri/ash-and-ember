@@ -1,0 +1,137 @@
+# RUNLOG â€” playtest 20261223-145028 (agent 30116e)
+
+- Agent ID: 30116e
+- Sandbox: C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\30116e\saves
+- Prod commit under test: e76a7d1 (main, tag v0.6)
+- Meta snapshot at start: 44 Embers; upgrades vigor=1 might=1 ward=1; Ironclad unlocked+selected; 2 runs / 0 wins / best depth 5; NextSeed 1006; NG+ 0.
+
+## Run 1 (Ironclad, current Sanctum setup)- SETUP: smoke test ok (look/status/quit in Sanctum, 1202ms). Runner + sandbox verified before first launch.
+- T01: checked upgrades (Vigor18/Might20/Ward20/Fortune12/Alchemy15/Attunement20/HeadStart30) + classes; keeping current setup per brief, no purchases. 1107ms.
+- T02: entered F1 (seed 1006; boon War Banner +1ATK; omen Shrines Wake). Broken Alcove (2,2): HP 38/38, ATK 8, DEF 4, gold 10. 1364ms.
+- T03: map+inv. F1 layout mostly unexplored (?); exits N/S/E/W all unknown. Potion x1, no trinket. 1358ms. NOTE: pipelined Add-Content failed once (harness 'Stream was not readable'); lines backfilled manually.
+- T04: moved N to Ash-Silted Landing (2,1): heavy rusted chest, exits S/E/W. 1303ms.
+- T05: opened chest at (2,1) -> loot. 1394ms.
+- T06: chest loot: Mace +2ATK, Hauberk +1DEF/+4HP, +13g (23g total). Equipped both. 1626ms.
+- T07: W to Whispering Gallery (1,1), another heavy chest; exits E/N/S/W. 1560ms.
+- T08: opened chest -> take all + inv. 861ms.
+- T09: chest loot: Iron Mace +3ATK, Bone Totem +1ATK/+3HP, +18g (41g). Equipped mace+totem; kept old gear to sell. 996ms.
+- T10: N to Crumbled Cellar (1,0) dead end: Widow's Axe + gold pile. 1009ms.
+- T11: took Widow's Axe (+2, keep-for-sell) +14g (55g). Moved S,S toward (1,2). 976ms.
+- T12: S,S to Weeping Hall (1,2): Hex Charm + Bronze Ring + gold; exits E/N. 996ms.
+- T13: took Hex Charm + Bronze Ring +12g (67g). Equipped charm; ring slot test. 1132ms.
+- T14: ring swapped into trinket slot, charm returned to inv (no loss - good). Re-equipped charm; routed N,E,S toward (2,3). 901ms.
+- T15: routing slip (n,e,s ended at (2,2) not (2,3)); corrected: s toward (2,3). 1127ms.
+- T16: S into Rat Warren (2,3) - COMBAT: Bleak Skeleton 12HP + Cave Leech 10HP (plague). I'm 38/45. Checking abilities. 1052ms.
+- T17: abilities known (Rally/HammerToss/ShieldBash). Hammer Toss -> Cave Leech. 961ms.
+- T18: HammerToss killed Leech (19 dmg, +6g; expected ~16 - verify math). Skeleton +3 block. Attacking it. 955ms.
+- T19: hit Skeleton 7 (3 blocked; my dmg ~10 pre-block - ATK display said 12, verify). Skeleton hit me for 1. Finished it. 1238ms.
+- T20: skeleton down (+8g, 81g total). Room cleared. Moved N,E toward (3,2). 1209ms.
+- T21: E to Storage Nook (3,2): stone tablet (READ), exits W/N. Read + moved N. 1270ms.
+- T22: N to Sunken Archive (3,1): Gilded Shrine + east exit guarded (steel on stone). Read tablet lore. Offered 20g for random blessing (81g->61g). 1336ms.
+- T23: shrine blessing: +5% crit this run (now 10%). Moved E toward guarded stair. 1365ms.
+- T24: E to Collapsed Stairwell (4,1): stairs DOWN here + COMBAT Skeleton 12 + Ghoul 14. Hammer Toss -> Ghoul. 1531ms.
+- T25: HammerToss killed Ghoul (17 dmg, +9g, Iron Buckler drop - keep-for-sell). Skeleton +3 block. Attacking. 1250ms.
+- T26: hit Skeleton 8 (3 blocked; 4 HP left). Skeleton hit me 1. Shield Bash to finish. 1222ms.
+- T27: ShieldBash killed Skeleton (11 dmg, +7g, +4 block; 97g, 36/45). Trying Rally out-of-combat before descending. 1177ms.
+- T28: Rally rejected out-of-combat (fine). Routed W x4 to (0,1). 1327ms.
+- T29: W to Drowned Nave (0,1): Shrine of Old Blood. Offered 8 HP for +1 ATK this run. 1377ms.
+- T30: blood offering taken: +1 ATK (now 13), HP 28/45, 77g. F1 fully explored. Routed E x4 back to stairs (4,1). 1416ms.
+- T31: back at stairs (4,1). Descended to F2. 1650ms.
+- T32: F2 Weeping Hall (5,2). Omen Ember Bloom (deeper loot, merchant here, 70% monsters). NOTE: 'Combat round 6' shown out-of-combat (counter never resets - cosmetic). 1507ms.
+- T33: F2 map swept: rows 0-3 mostly '?'. Moved N from (5,2). 1455ms.
+- T34: Bone-Chalked Grotto (5,1): took Chain Shirt + gold, moved N. 1741ms.
+- T35: took Chain Shirt (+1/+3, keep-for-sell; hauberk better) +10g (87g). N to Crumbled Cellar (5,0): tablet + exits S/W. Read, moved W. 1617ms.
+- T36: W to Drowned Nave (4,0): tablet + west exit GUARDED (steel on stone). Read tablet. 1593ms.
+- T37: lore read (map-makers guild quip). Moved W into guarded passage. 1509ms.
+- T38: W into Sunken Archive (3,0): STAIRS here + COMBAT Dire Hound 17 + Ghoul 18. Hammer Toss -> Ghoul. 1645ms.
+- T39: HammerToss ghoul 16 (Weaken, ghoul 2 HP left - not killed). Hound+Ghoul each hit me 1. Attacking ghoul to finish. 2291ms.
+- T40: CRIT 25 killed ghoul (+10g). Hound hit 1. Shield Bash -> hound. 1576ms.
+- T41: ShieldBash hound 14 (3 HP left, stunned, +4 block). Attacking to finish. 1597ms.
+- T42: hound EVADED my attack despite stun (QA: stun vs Veil?) + Veil text 'next strike passes through'; my +4 Block gone unexplained. Attacking again. 1599ms.
+- T43: hound evaded AGAIN (Veil text said next strike passes through - mismatch?) and hit me for 1. 2 misses on 3HP hound. Checking look/abilities. 1112ms.
+- T44: look shows Hound 3/17 [Veil x1]. Hammer Toss -> finish it. 1086ms.
+- T45: HammerToss passed through smoke (Veil=intangible; 'pass through' text misleading - UX). Hound hit 1. Attacking again. 1006ms.
+- T46: hound down (+11g, 118g). HP 23/45 -> drank potion. 1027ms.
+- T47: potion +12 (35/45). Gold 108 (math verified). Routed E,E,S,S back to (5,2). 2084ms.
+- T48: back at (5,2). Moved W toward (4,2). 951ms.
+- T49: W to Chapel of Dust (4,2): Jerkin + Potion + gold. Took all, moved S toward (4,3). 1175ms.
+- T50: took Jerkin+Potion+14g (122g). S to Storage Nook (4,3): MERCHANT here. Talking. 1226ms.
+- T51: merchant: sold Shortsword +11g; batch-sold remaining gear (descending numbering trick). Checking inv. 1588ms.
+- T52: sold all spare gear (+134g -> 256g total). Buying Strength Elixir (+2 ATK, 35g). 1205ms.
+- T53: bought Strength Elixir (221g left). Buying Greater Potion (45g). 1097ms.
+- T54: bought Greater Potion (176g). Elixir was USE-item: drank it. Left shop. 1243ms.
+- T55: shop blocked 'use' (fine). Drank elixir outside, moved W toward (3,3). 1281ms.
+- T56: elixir drunk (ATK 15). W to Ash-Silted Landing (3,3): Idol of the Pit offers cursed Martyr's Crown (+3ATK/-4HP/+8%crit). Accepted - testing curse mechanics. 1196ms.
+- T57: TEXT BUG: '+-4 HP' in shrine+inventory (should be '-4 HP'). Equipped crown. 1993ms. [will file finding]
+- T58: crown equipped (ATK16/CRIT18%/maxHP38/DEF4). Testing unequip (curse lock?). 2110ms.
+- T59: curse locks trinket until purged (by design). Moved W toward (2,3). 1342ms.
+- T60: Whispering Gallery (2,3) dead end: Gilded Shrine. Chose scrape -> TRAP -5HP (30/38). 1400ms.
+- T61: routed E,E,E toward (5,3) (last unexplored cell). 1400ms+.
+- T62: E,E,E to Flooded Passage (5,3): heavy chest. Opened. NOTE: map cell (3,2) seems unreachable (no adjacent room lists it) - verify. 1229ms.
+- T63: took chest loot. 2250ms.
+- T64: chest: Saint's Phalanx + Flanged Mace +23g (199g) - filler, skipped sell detour. REALIZED F2 stairs were at (3,0) Sunken Archive (guarded pair). Routing N,N,N,W,W back. 2660ms.
+- T65: back at (3,0) stairs. Descended to F3. 1679ms.
+- T66: F3 Storage Nook (3,0). Omen Blood Moon (+10% enemy HP/ATK, extra loot cache). Exits S/E. 1597ms.
+- T67: F3 map: row 1 all '?', plus (4,0),(5,0),(3,2),(4,2),(5,2),(3,3),(5,3). Moved E toward (4,0). 1548ms.
+- T68: Broken Alcove (4,0): Shroud+Potion+gold. Took all, moved E. 2434ms.
+- T69: took Shroud (+1HP, sell fodder)+Potion+11g (210g). E to Chapel of Dust (5,0): chest. Opened. 1860ms.
+- T70: chest at (5,0) opened, took all. 2199ms.
+- T71: chest: Widow's Axe +19g (229g). Moved S toward (5,1). 1722ms.
+- T72: S to Bone-Chalked Grotto (5,1): tablet. Read, moved W. 1713ms.
+- T73: lore (King candles). W into Flooded Passage (4,1): COMBAT Dire Hound 23HP (vs 17 on F2 - scaling note). Shield Bash -> stun. 1783ms.
+- T74: ShieldBash 16 dmg (16x1.2=19 expected - DEF/variance?; hound 7HP, stunned). Attacking to finish. 2171ms.
+- T75: hound evaded+hit me 4 despite +4 Block from ShieldBash (block gone? semantics question). Hound 7HP. Status check. 1648ms.
+- T76: confirmed Block:0, took full 4 dmg. ShieldBash block = dead value w/ own stun (finding candidate). Attacking hound (7HP). 1051ms.
+- T77: evaded AGAIN (3rd), hit 4 (22/38). Hound 7HP. Grinding attacks. 1035ms.
+- T78: hound down (+12g, 241g; Serrated Dagger drop). 3/5 attacks were evaded (hound evasion ~60% - balance note). Drank potion. Moved W toward (3,1). 1544ms.
+- T79: potion +12 (34/38). W to Collapsed Stairwell (3,1): Idol offers cursed Bloodiron Edge (+3ATK/-1DEF = worse than Iron Mace + slot lock). SMASHED +20g. '+-' typo again. 1712ms.
+- T80: smashed idol +20g (261g). Moved W toward (2,1). 1090ms.
+- T81: W to Sunken Archive (2,1): Nameless Shrine. Gamble -10g (HP near cap made heal weak). 968ms.
+- T82: gamble: 'stone swallows your gold and says nothing' - checking if +40 paid. 1307ms.
+- T83: gamble LOST (-10g, 251g; flavor text honest). Moved W toward (1,1). 1463ms.
+- T84: Crumbled Cellar (1,1) dead end: Duskbow + Bent Spear + gold. Took all. 1457ms.
+- T85: took Duskbow+Bent Spear(+5ATK/+5%crit/VENOM!)+16g (267g). Equipped Spear (Iron Mace -> sell fodder). Moved E back. 1168ms.
+- T86: Spear equipped (ATK 18, CRIT 23%). Routed E,S toward (3,2). 2285ms.
+- T87: S to Whispering Gallery (3,2): MERCHANT. Talking to sell fodder. 1205ms.
+- T88: merchant stock: Curseling 30g, Padded Tunic +1/+6 Leech 57g, Teleport Scroll 25g (skip floor - tempting later). Buying Curseling. 1335ms.
+- T89: bought Curseling (237g). Buying Padded Tunic (57g). 1064ms.
+- T90: bought Tunic (180g). Left shop; equipping tunic + testing Curseling on crown. 1131ms.
+- T91: tunic equipped (max HP 40); Curseling lifted crown curse (crown stays, now removable). Keeping crown+charm; back at merchant to sell. 1141ms.
+- T92: batch-sold 8 fodder items descending (Hauberk, Iron Mace, Duskbow, Serrated, Widow's, Shroud, Flanged, Phalanx). Kept 2 potions + Hex Charm. 1083ms.
+- T93: sold fodder +117g (297g). Left shop, moved S toward (3,3). 1116ms.
+- T94: Drowned Nave (3,3) dead end: tablet read. Back N, moved E toward (4,2). 1066ms.
+- T95: tablet lore: +2 max HP/+2 heal (lore can reward!). Took duplicate Phalanx+gold at (4,2). Moved E toward (5,2). 1338ms.
+- T96: (5,2): Phalanx dup (+1/+1/+3 this time - random rolls) +13g (310g). S exit GUARDED. Status + moved S into guard fight. 1598ms.
+- T97: E to Weeping Hall (5,2) -> S into Mold-Choked Vault (5,3): STAIRS + ELITE Marrow Knight 46HP. HP 36/42. Hammer Toss opener. 1084ms.
+- T98: HammerToss 17 (24 expected - knight DEF?), Weaken, knight +6 block. NOTE: no Poison applied from Venom on ability hit - verify. Basic attack next. 1284ms.
+- T99: basic hit 7+6 blocked=13, POISON applied (Venom works on basics, not abilities - note). Knight hit 10 (Weaken worked; 26/42). Poison tick 1. Attacking. 1229ms.
+- T100: CRIT 27 killed Marrow Knight (+10g, 320g; Bone Plate drop). Drank potion (38/42). Prepping for F4. 1131ms.
+- T101: potion -> 39/42. F3 fully explored (Blood Moon 'extra cache' not distinctly identifiable - observation). Descended to F4. 1290ms.
+- T102: F4 Broken Alcove (5,2), omen Quiet Deep (weak enemies, no trapped chests). Map: 8 '?' cells. Moved W. 1388ms.
+- T103: W to Ash-Silted Landing (4,2): tablet, exits E/N/S/W. Read. 1580ms.
+- T104: lore +2 max HP/+2 heal (41/44). Moved N toward (4,1). 1599ms.
+- T105: N to Crumbled Cellar (4,1): Gilded Shrine. Offering 20g (320g deep, crit already stacked but pool unknown). 1609ms.
+- T106: shrine blessing +6 max HP (47/50, 300g). Moved W toward (3,1). 2156ms.
+- T107: Mold-Choked Vault (3,1) empty: exits S/N/E. Moved N toward (3,0). 1750ms.
+- T108: Flooded Passage (3,0): Phalanx+Jerkin+gold; WEST exit guarded (stairs beyond?). Took all. 1733ms.
+- T109: loot: Phalanx (+3/+1/+8 great roll!) + Venom Jerkin (+1/+7) +19g (319g). Equipped Phalanx over Crown (survivability for F5; Crown swappable). Kept Jerkin (Tunic Leech > armor Venom). Moved W into guard fight. 1406ms.
+- T110: Phalanx on (47/62, ATK18/DEF5/CRIT15%). W into Toppled Bazaar (2,0): STAIRS to F5 + ELITE Cinder Wraith 38HP. Hammer Toss. 1780ms.
+- T111: wraith EVADED toss, hit 8 + BURN (2/turn, 37/62). Wraiths evade too. Shield Bash -> stun. 1471ms.
+- T112: ShieldBash ALSO evaded! Wraith 9+1 burn (27/62). Defending to mitigate (block+2 passive). 1207ms.
+- T113: Defend +7 block; wraith Veiled (no attack). Attacking - testing 'passes through' promise. 2130ms.
+- T114: attack missed AGAIN (Veil text = lie, 2nd confirmed). Poison applied on miss (?). Hit 6+2 burn -> 19/62 CRITICAL. Drank Greater Potion. 1474ms.
+- T115: Greater +26, wraith hit 7+1 burn (37/62). Burn expired (statuses clean - consistent). Attacking wraith (37HP). 891ms.
+- T116: missed AGAIN (0/4), wraith Veiled (no attack), poison tick 1. Checking wraith state. 1617ms.
+- T117: look: wraith 36/38 [Veil x1], NO poison status shown despite 'Poison applied' msgs (venom value question). Attacking. 1311ms.
+- T118: missed AGAIN (0/5), hit 10 (27/62). Wraith 35HP. Rally +12 for buffer (potion kept). 1053ms.
+- T119: Rally +12, wraith hit 8 (31/62). Hammer Toss -> wraith. 1053ms.
+- T120: HammerToss missed (0/6!), wraith Veiled. Poison expired after ~3 ticks (no ticks T118/119). Wraith ~35HP, me 31/62. Grinding attacks. 1112ms.
+- T121: WRAITH CRIT 18! 13/62. Missed again (0/7). Poison tick (wraith ~34). DRINKING potion. 1076ms.
+- T122: 'drink healing potion' FAILED in combat ('You can't use that') - parser issue? No turn cost. Checking inv. 1201ms. [finding candidate]
+- T123: NO potions left (Healing drunk T100, Greater T114 - my miscount, no item loss; 'can't use' was correct). 13/62, wraith ~34, 0/7 hits. Rally for life. 1163ms.
+- T124: Rally +12, hit 7+2 burn (16/62). Attacking (0/7 so far). 1113ms.
+- T125: HIT! 14 dmg (wraith ~19). Burn tick (15/62). Attacking again. 1531ms.
+- T126: missed, wraith hit 8 (7/62!). Wraith ~18. Last stands. 1389ms.
+- T127: DEATH on F4. Hit wraith 16 (wraith ~1HP) but its 7 killed me (7/62->0). ACCOUNTING: floor 4, 8 kills, 33 rounds, 319g, +47 embers (91 total). Cause: elite evasion (0/7 hits at worst) + burn + no potions left. RUN 1 COMPLETE.
+- CORRECTION (T62/T64 note): 'isolated room (3,2) on F2' RETRACTED - I misread the map (column shift). GenerationSystem guarantees connected regions (frontier growth + bidirectional exits, GenerationSystem.cs:45-106); re-reading the map: row 2 was '. . ? @' so (3,2) is '.' (no room). All 10 F2 rooms visited, exits fully consistent. Map rendering is correct - not a bug.
+- T128 (review): balance sweep --simulate 200 (sandbox meta: 91 embers, vigor/might/ward 1, ironclad): win rate 1.5% (3/200), avg floor 4.29, avg embers/run 54.0; floor distribution F3:36 F4:70 F5:94. dotnet test: 172/172 passed (clean baseline). FINDINGS filed: F-01..F-07 (see FINDINGS.md). REPORT.md assembled -> FINAL.

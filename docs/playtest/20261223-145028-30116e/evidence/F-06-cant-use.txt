@@ -1,0 +1,27 @@
+EVIDENCE — F-06 ("You can't use that." when the item isn't carried)
+Transcribed from live playtest session (agent 30116e, run 1, F4 wraith fight T121-T122).
+Run state deleted at death; output lines as displayed. Build: prod main @ e76a7d1.
+
+--- T121: mid-combat, drinking a potion I believed I still had ---
+combat> You can't use that.
+
+--- T122: inventory proves the real reason (no potions at all) ---
+combat> Inventory:
+  [1] Hex Charm - +2 ATK, +1 DEF, +3 HP (EQUIP)
+  [2] Saint's Phalanx - +1 ATK, +1 DEF, +3 HP (EQUIP)
+  [3] Bone Plate - +2 HP (EQUIP)
+  [4] Leather Jerkin - +1 DEF, +7 HP, of Venom (attacks apply Poison) (EQUIP)
+  [5] Martyr's Crown - +3 ATK, +-4 HP, +8% CRIT (EQUIP)
+
+(I had drunk the Healing Potion at T100 and the Greater at T114; the failure message
+never said "not carrying" — it read like a combat restriction. No turn was consumed
+by the failed command — good.)
+
+CODE: RunController.cs UseConsumable:
+  line 592-595: item not found (FindInventoryItem -> null, not ambiguous)
+                -> "You can't use that."   <- same string as below
+  line 597-600: item found but not a consumable
+                -> "You can't use that."
+Two distinct failure modes, one indistinguishable message. Compare the parser's
+helpful style elsewhere: "Which one? (...)" (569), "Not enough gold (176/221)." (1711),
+"You can't 'ability' here. Try HELP." (306).

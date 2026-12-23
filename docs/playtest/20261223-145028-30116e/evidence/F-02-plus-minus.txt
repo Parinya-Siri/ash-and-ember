@@ -1,0 +1,20 @@
+EVIDENCE — F-02 (negative stat text renders "+-4 HP")
+Transcribed from live playtest session (agent 30116e, run 1). Build: prod main @ e76a7d1.
+
+--- T56 (shrine reveal, Idol of the Pit) ---
+shrine> The idol's hollow breathes: a Martyr's Crown - [+3 ATK, +-4 HP, +8% CRIT, CURSED]. "It gives far more than it takes. That is the curse."
+
+--- T56/T57 (inventory + equip confirmation) ---
+> [3] Martyr's Crown - +3 ATK, +-4 HP, +8% CRIT, CURSED (EQUIP)
+combat> You equip the Martyr's Crown (+3 ATK, +-4 HP, +8% CRIT, CURSED).
+
+--- T79 (second instance, different item) ---
+Idol of the Pit: ... a Bloodiron Edge - [+3 ATK, +-1 DEF, CURSED].
+
+--- T91 (post-Curseling, curse tag gone, typo persists) ---
+[trinket] Martyr's Crown - +3 ATK, +-4 HP, +8% CRIT
+
+CODE: Item.cs:19-22 ShortSummary() prefixes every stat with literal "+":
+  parts.Add($"+{hp} HP");   // hp = -4  ->  "+-4 HP"
+Affects all four stat lines (ATK/DEF/MaxHp/CritChance) and every display path using
+ShortSummary (inventory, equip, shrine reveal, examine, shop stock).

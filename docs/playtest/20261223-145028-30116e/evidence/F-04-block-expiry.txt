@@ -1,0 +1,29 @@
+EVIDENCE — F-04 (Shield Bash block dead value vs stunned single target)
+Transcribed from live playtest session (agent 30116e, run 1, F3 Dire Hound fight T73-T75).
+Run state deleted at death; output lines as displayed. Build: prod main @ e76a7d1.
+
+--- T73: Shield Bash lands -> block gained, target stunned ---
+combat> You hit the Dire Hound for 16 damage.
+The Dire Hound is afflicted. (Stun x1, 1 turn(s))
+You brace behind the shield. +4 Block.
+The Dire Hound is stunned and cannot act.
+
+--- T74: player attacks (misses); hound's stun expired, it acts and hits FULL damage ---
+combat> Your attack misses - the Dire Hound slips away!
+The Dire Hound hits you for 4 damage.        <- 30 -> 26 HP; block did NOT absorb
+
+--- T75: status shows Block already gone ---
+combat> --- Ironclad (Floor 3, Combat round 17) ---
+HP: 26/38   Block: 0   Gold: 229
+
+Same pattern, F2 (T41-T43): bash +4 block -> hound stunned (skipped) -> EndRound cleared
+block -> next hound attack unabsorbed (status showed Block: 0 the following turn).
+
+ROUND FLOW (code): player action -> AfterPlayerAction (allies, then enemies act) ->
+EndRound upkeep: RunController.cs:1638 "State.Player.Entity.Block = 0; // block lasts
+until your next turn". Block gained on turn N only covers enemy attacks on turn N.
+A stunned target skips its turn-N action (EnemyAct, RunController.cs:1374-1379), so
+bash-then-stun ALWAYS wastes the block in single-enemy fights. In multi-enemy fights
+the block still covers the other enemies' attacks (works as intended).
+Defend is unaffected (no stun; verified working in F4 wraith fight T112-T114: +7 block
+absorbed part of the wraith's next attack).

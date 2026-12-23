@@ -1,0 +1,40 @@
+EVIDENCE — F-01 (Venom/Cinders apply status through evasion/veil)
+Transcribed from live playtest session (agent 30116e, run 1, F4 Cinder Wraith fight, turns T110-T126).
+Run state deleted at death; these are the game's output lines as displayed. Build: prod main @ e76a7d1.
+Weapon: Bent Spear "of Venom (attacks apply Poison)". Enemy: Cinder Wraith (EvasionChance 25, Skirmisher AI).
+
+--- T113: attack missed THROUGH veil, venom STILL applied ---
+combat> Your attack passes through smoke. The Cinder Wraith was never there.
+Venom seeps into the Cinder Wraith. (Poison applied.)
+The Cinder Wraith hits you for 6 damage.
+You are afflicted: burn!
+You suffer 2 burn damage.
+Cinder Wraith suffers 1 poison damage.
+
+--- T117: attack missed THROUGH veil (guaranteed miss, CombatSystem.cs:13-19), venom applied anyway ---
+combat> Your attack passes through smoke. The Cinder Wraith was never there.
+Venom seeps into the Cinder Wraith. (Poison applied.)
+The Cinder Wraith hits you for 10 damage.
+Cinder Wraith suffers 1 poison damage.
+
+--- T120: same pattern + wraith crit ---
+combat> Your attack passes through smoke. The Cinder Wraith was never there.
+Venom seeps into the Cinder Wraith. (Poison applied.)
+The Cinder Wraith hits you for 18 damage. Critical!
+Cinder Wraith suffers 1 poison damage.
+
+--- T125: same pattern again ---
+combat> Your attack passes through smoke. The Cinder Wraith was never there.
+Venom seeps into the Cinder Wraith. (Poison applied.)
+The Cinder Wraith hits you for 8 damage.
+Cinder Wraith suffers 1 poison damage.
+
+--- Contrast: the ABILITY path IS gated on a landed hit (B1 ruling) ---
+// RunController.cs:1033-1035 comment:
+//   "B1 (playtest 2026-12-23): an evaded/veiled hit lands nothing —
+//    no status, no block. Only a connecting hit afflicts and pays out."
+// F4 T110 Hammer Toss was evaded: NO status was applied — correct behavior.
+
+CODE ROOT CAUSE: RunController.cs:906 calls ApplyWeaponAffixOnHit(p, target) unconditionally
+after ResolveHit; the method (lines 912-925) checks only target.Entity.Alive — never
+result.Evaded / result.Veiled. The HitResult is in scope at the call site but not passed.

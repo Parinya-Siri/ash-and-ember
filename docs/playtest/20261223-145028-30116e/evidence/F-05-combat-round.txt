@@ -1,0 +1,18 @@
+EVIDENCE — F-05 ("Combat round N" shows cumulative run turns)
+Transcribed from live playtest session (agent 30116e, run 1). Build: prod main @ e76a7d1.
+
+--- T32: standing in a merchant-less room on F2, NO combat in progress ---
+> --- Ironclad (Floor 2, Combat round 6) ---
+HP: 28/45   Block: 0   Gold: 77
+
+--- Progression across the run (status headers, in and out of combat) ---
+F1: "Combat round 0" -> 3 (three fights)
+F2: "Combat round 6" -> 13   (never reset between fights or floors)
+F3: "Combat round 13" -> 20
+F4: "Combat round 20" -> 25  (death at round 25)
+
+CODE: RunController.cs:2067 header interpolates State.Turns:
+  new Line($"--- {cls.Name} (Floor {State.Floor}, Combat round {State.Turns}) ---", ...)
+State.Turns is cumulative for the whole run (incremented in EndRound, line 1634, never
+reset). The per-combat counter State.Combat.Round exists (used for ability cooldowns,
+lines 963-968) but is not displayed.

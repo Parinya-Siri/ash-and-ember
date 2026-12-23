@@ -1,0 +1,27 @@
+EVIDENCE — F-03 (enemy Veil message misleads)
+Transcribed from live playtest session (agent 30116e, run 1). Build: prod main @ e76a7d1.
+
+--- F2, T42 (Dire Hound) ---
+combat> The Dire Hound slips into the shadows. (Veil - your next strike will pass through.)
+...next player attack:
+combat> Your attack misses - the Dire Hound slips away!
+
+--- F4, T112 (Defend turn; Cinder Wraith veils instead of attacking) ---
+combat> You brace behind your guard. +7 Block.
+The Cinder Wraith slips into the shadows. (Veil - your next strike will pass through.)
+
+--- F4, T113 (player attacks expecting the promised benefit; attack auto-misses instead) ---
+combat> Your attack passes through smoke. The Cinder Wraith was never there.
+
+--- Contrast: the PLAYER-side Veil text is clear about who dodges what ---
+// RunController.cs:1091 (Smoke Veil ability, Sytheblade):
+//   "You vanish into smoke. (Veil: dodge the next 2 attacks.)"
+
+MECHANIC (CombatSystem.cs:13-19): while Veil stacks > 0, EVERY incoming attack auto-misses
+and consumes one stack. "Your next strike will pass through" describes a guaranteed MISS
+(the strike passes through smoke / "was never there") but reads like a player buff.
+I read it as a buff twice before internalizing the opposite — it cost real combat turns.
+
+CODE: RunController.cs:1423 (the message string). Design intent per comment at 755-756:
+veil must be visible to plan around — the [Veil x1] status IS shown in combat look;
+only the wording misleads.
