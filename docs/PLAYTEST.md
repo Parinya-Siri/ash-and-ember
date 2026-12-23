@@ -11,8 +11,8 @@ player's live saves or another agent's files:
 - **Agent ID**: pick a unique 6-char suffix once at setup (e.g. first 6 chars of a new GUID,
   lower-case). Call it `<ID>` below.
 - **Work dir** (transient plumbing): `C:\Users\13991\AppData\Local\Temp\opencode\ashen-play\<ID>\`
-  — yours alone. Contains `turn.txt` and `run-turn.ps1`. Nothing of value lives here; it may be
-  wiped between sessions.
+  — yours alone. Contains `run-turn2.ps1` (the fast-path turn runner, §2.4). Nothing of value
+  lives here; it may be wiped between sessions.
 - **Playtest folder** (the record — persistent, in the repo):
   `docs/playtest/<yyyyMMdd-HHmmss>-<ID>/` created at setup (§2.5). Contains `FINDINGS.md`,
   `RUNLOG.md`, `REPORT.md` (final), `evidence/`. **This folder is the source of truth for the
@@ -78,7 +78,11 @@ Rules:
      next command. Don't batch findings up; a finding not yet written down is a finding that can
      be lost (clobbered file, crashed session, compacted context).
    - **RUNLOG.md**: after each turn, append one terse line: what you decided, why, and what
-     happened (damage taken, rooms cleared, resources spent).
+     happened (damage taken, rooms cleared, resources spent). With the fast-path runner this is
+     *pipelined*: turn N's line rides on turn N+1's call (`-RunLogLine`). That is acceptable
+     discipline — it lands seconds later in the same session. FINDINGS stay same-turn immediate,
+     and a major turn (death, victory, big discovery) should append its RUNLOG line right away
+     instead of pipelining.
    - **evidence/**: for any confirmed bug, capture the raw repro output (see §3 capture) and
      reference it from the finding.
    - The final REPORT.md is *assembled from these files* — if it's missing something, that's a
@@ -110,35 +114,50 @@ Rules:
    Executable: `src\AshAndEmber.Cli\bin\Release\net8.0\ashandember.exe`
    (If another agent's build holds output files and yours fails on a file lock, wait a few seconds
    and retry once.)
-4. **Write the runner script** `<workdir>\run-turn.ps1` (per-agent; sets the save env var, handles
-   the resume protocol, optional output capture):
+4. **Write the runner script** `<workdir>\run-turn2.ps1` (per-agent; fill the two `<placeholders>`
+   below when you materialize it). Fast path: dot-source it from your own shell — no child
+   powershell, no temp file, no turn.txt; one tool call per turn (§3):
    ```powershell
-   param([string]$TurnFile = "<workdir>\turn.txt", [string]$Capture)
+   # run-turn2.ps1 — fast-path turn runner.
+   # One call per turn:
+   #   . <workdir>\run-turn2.ps1 -Commands @("look","status") -RunLogLine "- T05: scraped shrine, +25g"
+   param(
+       [string[]]$Commands,                                 # this turn's game commands, in order
+       [string]$RunLogLine,                                 # previous turn's RUNLOG line (pipelined recording)
+       [string]$RunLogFile = "<playtest-folder>\RUNLOG.md", # baked default for this playtest
+       [string]$Capture                                     # optional: also write game output to this evidence file
+   )
+   if (-not $Commands -or $Commands.Count -eq 0) { Write-Warning "run-turn2: -Commands is required"; return }
    $exe = "<repo>\src\AshAndEmber.Cli\bin\Release\net8.0\ashandember.exe"
-   $env:ASH_AND_EMBER_SAVE_DIR = "<workdir>\saves"
-   $lines = @(Get-Content $TurnFile)
+   $wd = $PSScriptRoot
+   $env:ASH_AND_EMBER_SAVE_DIR = "$wd\saves"
+
+   # Pipelined recording: append the previous turn's line before executing this one (§1 rule 6).
+   if ($RunLogLine) { Add-Content -Path $RunLogFile -Value $RunLogLine -Encoding UTF8 }
+
    # Resume protocol: with a run in progress the game's first stdin line answers Continue? (yes/no).
    # Auto-prepend 'yes' unless the caller already answered explicitly. Note: only an explicit
    # 'n'/'no'/'abandon' abandons the run; anything else continues - but the line is consumed.
-   if ((Test-Path "<workdir>\saves\run.json") -and ($lines[0] -notin @('yes','no'))) {
+   $lines = @($Commands)
+   if ((Test-Path "$wd\saves\run.json") -and ($lines[0] -notin @('yes','no'))) {
        $lines = @('yes') + $lines
    }
-   $tmp = [System.IO.Path]::GetTempFileName()
-   $lines | Set-Content $tmp
-   if ($Capture) {
-       cmd /c "`"$exe`" < `"$tmp`"" | Tee-Object -FilePath $Capture
-   } else {
-       cmd /c "`"$exe`" < `"$tmp`""
-   }
-   Remove-Item $tmp -ErrorAction SilentlyContinue
+
+   $sw = [System.Diagnostics.Stopwatch]::StartNew()
+   if ($Capture) { $lines | & $exe | Tee-Object -FilePath $Capture }
+   else { $lines | & $exe }
+   $sw.Stop()
+   "=== turn elapsed: $($sw.ElapsedMilliseconds) ms ==="
    ```
+   Command lists too long for one shell line? Keep a `turn.txt` in the work dir and pass
+   `-Commands (Get-Content <workdir>\turn.txt)`.
 5. **Start `notes.md`** — no: start the **playtest folder** (§2.5 below). The work dir holds only
    plumbing; all record-keeping lives in the repo folder.
-6. **Smoke-test the harness before playing**: feed one trivial turn through the runner script
-   (e.g. `look`, then `quit`) and confirm the output is real game output. A wrong stdin file or
-   broken pipe caught here costs one turn; caught mid-run it costs the attempt — the 2026-12-23
-   session lost two attempts this way before a valid run started. Record the smoke result as the
-   first RUNLOG.md line.
+6. **Smoke-test the harness before playing**: feed one trivial turn through the runner
+   (`. <workdir>\run-turn2.ps1 -Commands @("look","quit")`) and confirm the output is real game
+   output. Wrong piping or a broken runner caught here costs one turn; caught mid-run it costs
+   the attempt — the 2026-12-23 session lost two attempts this way before a valid run started.
+   Record the smoke result as the first RUNLOG.md line.
 
 ### 2.5 Create the playtest folder (do this BEFORE the first game launch)
 
@@ -220,34 +239,42 @@ The game is fully scriptable without modification:
 - The CLI reads commands from **stdin**; when stdin ends (EOF) it **auto-saves and exits cleanly**
   ("The braziers gutter out. (Auto-saved.)").
 - During a run the game **auto-saves after every command** (`saves/run.json`), so state survives
-  between process launches. Launching the exe once per turn is fine (~1 s startup).
+  between process launches. Launching the exe once per turn is fine (~0.7 s warm startup).
+- **Latency budget** (measured on prod v0.3 — playtest 20261223-111153-b86b94, finding F-01):
+  game launch ~0.7 s; **per-command cost inside one launch ≈ 0** (21 commands took the same wall
+  time as 2); per-command autosave imperceptible. A turn's wall time = one game launch + agent-side
+  inference/tool round trips. Batch fat, launch lean. (The old runner spawned a child powershell
+  per turn — ~1.0 s of pure wrapper tax on top of the launch; the fast path removes it.)
 
-**Each turn:**
+**Each turn — one tool call:**
 
-1. Write the next commands to `<workdir>\turn.txt`, **one per line**.
-   - If `saves/run.json` exists, the game first asks `Continue? (yes/no)` → the runner script
-     auto-prepends `yes` for you (that's why you should always launch via the runner). The prompt
-     consumes the first stdin line even though a non-answer now safely continues the descent.
-2. Run:
+1. Dot-source the runner from your own shell: commands inline, the previous turn's RUNLOG line
+   pipelined along (§1 rule 6):
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File "<workdir>\run-turn.ps1"
-   # when capturing evidence for a finding:
-   powershell -NoProfile -ExecutionPolicy Bypass -File "<workdir>\run-turn.ps1" -Capture "<playtest-folder>\evidence\F-01-repro.txt"
+   . <workdir>\run-turn2.ps1 -Commands @("look","status","map") -RunLogLine "- T05: scraped the Gilded Shrine (+25g)"
+   # when capturing evidence for a finding, add:
+   #   -Capture "<playtest-folder>\evidence\F-01-repro.txt"
    ```
-   Redirect to a file only if output is expected to be huge.
-3. **Read the output.** Prompt tokens (`sanctum> `, `> `, `combat> `, `shop> `, `shrine> `) mark
+   - If `saves/run.json` exists, the game first asks `Continue? (yes/no)` → the runner
+     auto-prepends `yes` for you. The prompt consumes the first stdin line even though a
+     non-answer now safely continues the descent.
+   - The runner ends with `=== turn elapsed: N ms ===` — include it in the RUNLOG line when
+     timing matters (e.g. a latency investigation).
+2. **Read the output.** Prompt tokens (`sanctum> `, `> `, `combat> `, `shop> `, `shrine> `) mark
    which context each command ran in. Colors are disabled when redirected — plain text only.
-4. **Record (§1 rule 6): append any finding NOW; append the RUNLOG line.** Then think → decide
-   next commands → next turn.
+3. **Record (§1 rule 6): append any finding NOW** — its own call; findings are never pipelined.
+   Then think → decide the next commands + this turn's RUNLOG line → next call.
 
-**Batching rules** (efficiency vs. honesty):
+**Batching rules** (efficiency vs. honesty). Turns — not commands — are the expensive unit (see
+the latency budget above), so batch aggressively within the honesty limits:
 
 - **Safe to batch** when later commands don't depend on unseen results: `look`, `map`, `status`,
-  `inventory`, `take all`, moving through rooms you already know are empty, `help`.
+  `inventory`, `take all`, `help`, movement chains through rooms you already know are safe.
+- **A move into an unknown room goes LAST in a batch.** It can auto-switch context (monsters →
+  combat; unconsumed shrine → shrine context); anything after it must be valid in whatever
+  context results. Known-empty moves earlier in the same batch are fine.
 - **Never batch decisions that depend on outcomes**: combat actions, shrine `choice`, shop `buy`,
   `rest` (35% ambush!), `open` (trapped chests), `enter`. One at a time.
-- Moving into an unknown room can auto-switch context (monsters → combat; unconsumed shrine →
-  shrine context), so treat moves into unexplored rooms as single-command turns.
 
 **Run lifecycle:** a run ends with the `=== THE ACCOUNTING ===` block (death or victory); the
 sandbox `run.json` is then deleted and you're back in the Sanctum. Between runs you may spend
@@ -272,6 +299,10 @@ what a room/object accepts, use in-game `help` or `look` — discovering via the
 
 - **Info first**: after entering a run and after every context change: `look` + `status` (+ `map`
   when routing). Know your HP before every fight.
+- **Token thrift**: during exploration-heavy stretches, `brief` compacts room text — it drops
+  only the ambient description line (shrine choices, combat lines, and lore results are
+  unaffected). Fewer tokens per turn = faster inference and slower context growth. Switch back
+  off when you want full room text for flavor notes.
 - **Loot everything** you can carry; gold matters for the merchant; potions are life.
 - **HP thresholds**: below ~40% consider `rest` (only in a room you trust — ambush risk) or a potion;
   below ~25% fight defensively (`defend`, abilities that mitigate) or flee if possible.

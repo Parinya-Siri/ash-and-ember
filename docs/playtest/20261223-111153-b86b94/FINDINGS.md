@@ -7,7 +7,7 @@ floor 1 only. Not a full QA/balance run.
 
 | ID | Severity | Status | One-liner |
 |----|----------|--------|-----------|
-| F-01 | Idea | confirmed | Playtest latency measured: game is fast (~0.7 s/launch, ~0/command); the ~1 s child-PowerShell wrapper tax + agent loop dominate perceived slowness |
+| F-01 | Idea | confirmed — fix adopted | Playtest latency measured: game is fast (~0.7 s/launch, ~0/command); the ~1 s child-PowerShell wrapper tax + agent loop dominate perceived slowness |
 
 ## F-01 — Playtest pipe-loop latency: measured breakdown; harness wrapper tax is the fixable part  [Idea — confirmed]
 - **When**: this playtest's setup phase (pre-play), prod `70809fa` (v0.3), sandbox `b86b94`.
@@ -46,3 +46,10 @@ floor 1 only. Not a full QA/balance run.
   Recommendation: yes — it is docs-only and cuts per-turn plumbing time in half.
 - **Notes**: floor-1 playthrough continued on the same sandbox run using per-turn timing; see
   RUNLOG.md T-lines for real-world turn costs.
+- **Resolution (2026-12-23)**: player approved the fast path. PLAYTEST.md revised in the commit
+  accompanying this note: §2.4 now materializes `run-turn2.ps1` (dot-sourced fast path, pipelined
+  RUNLOG line, per-turn timing), §3 rewritten around one-tool-call turns with the measured latency
+  budget and loosened-but-safe batching rules, §5 gained a `brief` token-thrift note. Runner
+  validated before committing: resume protocol, missing-`-Commands` guard, 1073 ms turn, and
+  Unicode-safe RUNLOG append (file bytes verified; only the IBM437 console *display* mangles
+  non-ASCII, the data path is intact).
