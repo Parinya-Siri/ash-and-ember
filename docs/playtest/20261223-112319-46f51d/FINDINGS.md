@@ -4,11 +4,11 @@ Prod build under test: `caf632c` (branch `main`, tag v0.4). Append-only. Newest 
 
 | ID | Severity | Status | One-liner |
 |----|----------|--------|-----------|
-| F-01 | Cosmetic | confirmed | Map legend omits the `.` glyph rendered for no-room cells |
-| F-02 | Minor | confirmed | "Turns" stat counts only combat rounds but reads like a run turn count (status + accounting) |
-| F-03 | Minor | open | Shop stock re-indexes after each purchase; batched `buy <n>` can grab the wrong item |
-| F-04 | Minor | confirmed | "Boss attempts" counts any run ending on floor >=5, even without facing the King |
-| F-05 | Major | open | Balance: sim 0/200 wins, avg depth 3.54 — conflicts with README ~15-runs-to-King target |
+| F-01 | Cosmetic | fixed — dc88f1d | Map legend omits the `.` glyph rendered for no-room cells |
+| F-02 | Minor | fixed — dc88f1d | "Turns" stat counts only combat rounds but reads like a run turn count (status + accounting) |
+| F-03 | Minor | fixed — dc88f1d | Shop stock re-indexes after each purchase; batched `buy <n>` can grab the wrong item |
+| F-04 | Minor | fixed — dc88f1d | "Boss attempts" counts any run ending on floor >=5, even without facing the King |
+| F-05 | Major | addressed — dc88f1d tuning + fc1601f bot fix | Balance: sim 0/200 wins, avg depth 3.54 — conflicts with README ~15-runs-to-King target |
 
 ## F-01 — Map legend omits the `.` glyph (no-room cells)  [Cosmetic — confirmed]
 - **When**: run 1, F1, turns T03/T13, map command at (2,2) and (2,1), seed 1006.
@@ -65,3 +65,10 @@ Prod build under test: `caf632c` (branch `main`, tag v0.4). Append-only. Newest 
 - **Proposed fix** (tuning, pick after decision): (a) soften F3-F4 double-room frequency/HP (+5-10% enemy HP downscale on F3-4, or fewer 2-enemy rooms); (b) raise potion drop rate or base potency 12→15; (c) raise ember income ~20-30% (ComputeEmbers) so the ~15-run target has funding; (d) re-run --simulate 200 after each change, target: bot win rate 5-15%, avg depth >=4.2.
 - **Decision needed**: YES — (1) Is the sim bot an acceptable difficulty proxy, or should tuning target human playtesting? (2) Which lever(s): enemy scaling, potion economy, ember income, or gauntlet composition? (3) Should the README's ~15-run target be adjusted instead? Recommendation: treat bot as a floor (0% is too low even for a bot), apply (a)+(b) first, re-simulate.
 - **Notes**: does not block any other finding; pure balance/tuning question for the user.
+
+## Resolutions (2026-12-23, dev agent — shipped in prod v0.5/v0.6)
+- **F-01**: fixed in `dc88f1d` — map legend documents the `.` glyph.
+- **F-02**: fixed in `dc88f1d` — label renamed to "Combat Rounds" (counter semantics kept; sim output unaffected).
+- **F-03**: fixed in `dc88f1d` — shop prints a re-numbering warning ("Stock re-numbers after each purchase — LOOK before batching BUYs").
+- **F-04**: fixed in `dc88f1d` — BossAttempts only counts real King fights (Victory/DamageToBoss gate).
+- **F-05**: addressed in `dc88f1d` — ember payout tuned (+7/floor ×1.3), `--simulate-progression` mode added (fresh meta, spends Embers between runs; first kill run 14), README/GDD updated. Later compounded by `fc1601f` (sim bot now uses class abilities; first kill run 7). The 0/200 snapshot number is no longer the balance readout — use progression mode.

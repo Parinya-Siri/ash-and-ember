@@ -4,9 +4,9 @@ Tested version: prod `dc88f1d` (tag v0.5), branch main. Sandbox: `C:\Users\13991
 
 | ID | Severity | Status | One-liner |
 |----|----------|--------|-----------|
-| F-01 | Cosmetic | confirmed | "The The Ashen King" double article in combat log |
-| F-02 | Major | confirmed | `--simulate` 0/200 wins misleads: bot never uses Ironclad damage abilities, never sells, rushes stairs; silently runs NG+1 |
-| F-03 | Idea | open | Lore pool only 2 quotes per floor band — duplicates in adjacent rooms |
+| F-01 | Cosmetic | fixed — d0e55c7 | "The The Ashen King" double article in combat log |
+| F-02 | Major | fixed — fc1601f | `--simulate` 0/200 wins misleads: bot never uses Ironclad damage abilities, never sells, rushes stairs; silently runs NG+1 |
+| F-03 | Idea | fixed — 6973f01 | Lore pool only 2 quotes per floor band — duplicates in adjacent rooms |
 
 ## F-01 — "The The Ashen King" double article in combat log  [Cosmetic — confirmed]
 - **When**: run 1, F5 (5,1) The Ashen Throne, T152–T153.
@@ -55,3 +55,8 @@ Tested version: prod `dc88f1d` (tag v0.5), branch main. Sandbox: `C:\Users\13991
 - **Proposed fix**: expand each band to 4–5 lines (no code-structure change; just data). Optional: track used quotes per floor during generation so a floor never repeats a line. Add a generation test asserting distinct lore text within one floor if tracking is added.
 - **Decision needed**: none — implement as proposed (content expansion; low risk).
 - **Notes**: cosmetic/flavour only.
+
+## Resolutions (2026-12-23, dev agent — shipped in prod v0.6, tag on e76a7d1)
+- **F-01**: fixed in `d0e55c7` — `RunController.WithArticle(name, sentenceStart)` renders exactly one article; applied to every generic combat-log site (also covers b7f62e F-05). Regression test: `AshenKingCombatLogNeverDoublesTheArticle`.
+- **F-02**: fixed in `fc1601f` — recommended option implemented ("competent-but-greedy lower bound"): the Ironclad bot now fires Shield Bash then Hammer Toss whenever off cooldown (stable-slot targeting); `--simulate` header prints the NG+ cycle and labels the bot a LOWER BOUND. Selling gear was left out (marked optional in the finding). Delta recorded as requested: progression first kill moved run 14 → 7; fresh-meta snapshot 0/200 wins but avg floor 3.54 → 3.81, F5 reach 11% → 22%.
+- **F-03**: fixed in `6973f01` — every floor band expanded from 2 to 5 quotes; `GenerateLore` tracks quotes used on the floor and draws only unused ones. Tests: per-floor uniqueness + pool depth ≥ 4 distinct quotes per band.

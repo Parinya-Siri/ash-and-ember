@@ -7,7 +7,7 @@ floor 1 only. Not a full QA/balance run.
 
 | ID | Severity | Status | One-liner |
 |----|----------|--------|-----------|
-| F-01 | Idea | confirmed — fix adopted | Playtest latency measured: game is fast (~0.7 s/launch, ~0/command); the ~1 s child-PowerShell wrapper tax + agent loop dominate perceived slowness |
+| F-01 | Idea | resolved — b9cf5dd | Playtest latency measured: game is fast (~0.7 s/launch, ~0/command); the ~1 s child-PowerShell wrapper tax + agent loop dominate perceived slowness |
 
 ## F-01 — Playtest pipe-loop latency: measured breakdown; harness wrapper tax is the fixable part  [Idea — confirmed]
 - **When**: this playtest's setup phase (pre-play), prod `70809fa` (v0.3), sandbox `b86b94`.

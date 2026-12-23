@@ -5,11 +5,11 @@ Tested build: prod `dc88f1d` (v0.4 playtest fixes + tuning).
 
 | ID | Severity | Status | One-liner |
 |----|----------|--------|-----------|
-| F-01 | Cosmetic | open | One-off stale/mismatched Sanctum display during upgrade purchase (unresolved, likely harness artifact) |
-| F-02 | Idea | confirmed | Item affixes add zero buy/sell value — economy is affix-blind |
-| F-03 | Minor | confirmed | Shop consumables list no effect text; Draught of Dew unevaluable pre-purchase |
-| F-04 | Critical | confirmed | DoT-tick kills skip all death rewards (gold/drops/kill credit); King DoT death would never trigger victory |
-| F-05 | Cosmetic | confirmed | Doubled article in combat messages for "The Ashen King" ("the The Ashen King") |
+| F-01 | Cosmetic | open — not chasing (harness artifact) | One-off stale/mismatched Sanctum display during upgrade purchase (unresolved, likely harness artifact) |
+| F-02 | Idea | fixed — 0b5eae2 | Item affixes add zero buy/sell value — economy is affix-blind |
+| F-03 | Minor | fixed — e76a7d1 | Shop consumables list no effect text; Draught of Dew unevaluable pre-purchase |
+| F-04 | Critical | fixed — e76a7d1 | DoT-tick kills skip all death rewards (gold/drops/kill credit); King DoT death would never trigger victory |
+| F-05 | Cosmetic | fixed — d0e55c7 (owner: 777111 F-01) | Doubled article in combat messages for "The Ashen King" ("the The Ashen King") |
 ## F-01 — One-off stale/mismatched Sanctum display during upgrade purchase (UNRESOLVED, likely environmental)  [Cosmetic — open]
 - **When**: run 1 (pre-descent), turn T03 (13:02:45), Sanctum, sandbox b7f62e.
 - **Source**: observed this run.
@@ -66,3 +66,10 @@ Tested build: prod `dc88f1d` (v0.4 playtest fixes + tuning).
 - **Proposed fix**: either strip/normalize the article in templates (`the ` + name.ToLowerInvariant() when name already starts with an article → skip the extra `the `), or rename the def to `Ashen King` and keep `The ` only in prose/description. Recommended: template-side helper `Article(name)` to avoid touching enemy data references.
 - **Decision needed**: none — cosmetic text fix, implement as proposed.
 - **Notes**: purely presentational; zero mechanical impact. OVERLAP: the concurrent playtest agent (folder `20261223-130042-777111`) recorded the same bug as their F-01 with a fuller site list (RunController.cs:909, :914, :1253, :1356, :1482 + :1263); per the §0 overlap rule, defer F-ID ownership to the first recorder (their F-01) — this entry cross-references rather than duplicates.
+
+## Resolutions (2026-12-23, dev agent — shipped in prod v0.6, tag on e76a7d1)
+- **F-01**: unchanged — per the entry's own decision, not chased as a game defect (harness artifact during concurrent-agent activity).
+- **F-02**: fixed in `0b5eae2` — decision (a): +20g affix premium on generated loot (`LootSystem`), so affixed drops and merchant stock prices reflect power. Regression test in `LootTests`.
+- **F-03**: fixed in `e76a7d1` — `Item.ShortSummary` now appends `ConsumableEffect()` (e.g. "Regen x3 for 3 rounds", "Heals 12 HP"), so shop stock, inventory and examine lines are evaluable pre-purchase. Test: `ConsumableListingsShowEffectText`.
+- **F-04** (Critical): fixed in `e76a7d1` — `EndRound` now iterates the unfiltered `Content.Enemies` snapshot instead of the already-dead-excluding `LiveEnemies`, so DoT-tick kills pay gold/drops/kill credit/Leech/hoards exactly like direct hits, and a King DoT kill runs the victory accounting. Tests: `DotKillPaysGoldAndKillCredit`, `DotKillOnTheKingTriggersVictory`.
+- **F-05**: fixed in `d0e55c7` under owner 777111 F-01 (`WithArticle` helper).

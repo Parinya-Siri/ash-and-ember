@@ -4,10 +4,10 @@ Tested prod commit: caf632c (main). Sandbox: C:\Users\13991\AppData\Local\Temp\o
 
 | ID | Severity | Status | One-liner |
 |----|----------|--------|-----------|
-| F-01 | Minor | confirmed | Combat enemy numbers silently renumber after a kill; stale `attack 2` fails |
-| F-02 | Minor | confirmed | Max-HP rewards silently also heal (Gilded +6, lore +2) with no heal line |
-| F-03 | Cosmetic | confirmed | BossAttempts increments on reaching floor 5, even if the King is never fought |
-| F-04 | Idea | confirmed | --simulate 200 (Ironclad, vigor2/might1/ward2): 0% win rate, avg floor 3.67 |
+| F-01 | Minor | fixed — dc88f1d | Combat enemy numbers silently renumber after a kill; stale `attack 2` fails |
+| F-02 | Minor | fixed — dc88f1d | Max-HP rewards silently also heal (Gilded +6, lore +2) with no heal line |
+| F-03 | Cosmetic | fixed — dc88f1d | BossAttempts increments on reaching floor 5, even if the King is never fought |
+| F-04 | Idea | addressed — dc88f1d tuning + fc1601f bot fix | --simulate 200 (Ironclad, vigor2/might1/ward2): 0% win rate, avg floor 3.67 |
 
 ## F-01 — Combat enemy numbers silently renumber after a kill  [Minor — confirmed]
 - **When**: run 1, F1 Rat Warren (2,3), seed 1006 — first combat (Bleak Skeleton [1], Cave Leech [2]).
@@ -62,3 +62,9 @@ Tested prod commit: caf632c (main). Sandbox: C:\Users\13991\AppData\Local\Temp\o
 - **Proposed fix**: first check SimulationRunner's between-run Ember handling; then run `--simulate` per class and at higher upgrade tiers (e.g. vigor/might/ward 4) to find where win rate lifts off 0. Tune only after a target is agreed (e.g. 5-15% for a focused player at ~15 runs).
 - **Decision needed**: yes — (1) target win rate for the bot at this meta, and (2) whether the bot should spend Embers between runs. Recommendation: bot spends like a player (survivability first), target ~10% by rank 4-5.
 - **Notes**: my run earned 46 Embers (1.8x the bot average) by clearing most of every floor and buying two potions — thorough exploration pays, which the bot's skipped-room logic may undervalue.
+
+## Resolutions (2026-12-23, dev agent — shipped in prod v0.5/v0.6)
+- **F-01**: fixed in `dc88f1d` — stable combat slots (`EnemyInstance.Slot`); numeric targeting and rendering use the stable ID, surviving kills/renumbering.
+- **F-02**: fixed in `dc88f1d` — max-HP rewards now announce the heal (Gilded blessing 2, lore tablets).
+- **F-03**: fixed in `dc88f1d` — BossAttempts only counts real King fights.
+- **F-04**: addressed in `dc88f1d` (ember tuning + `--simulate-progression`) and `fc1601f` (sim bot uses class abilities — the frozen-snapshot 0% readout was partly bot weakness). Recommendation in the entry (bot spends Embers between runs) is what `--simulate-progression` implements.
